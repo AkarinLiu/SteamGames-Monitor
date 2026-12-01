@@ -8,7 +8,7 @@ import type {
 } from '../types'
 
 export const APP_NAME = 'Steam 销售监控'
-export const API_VERSION = '1.1.6'
+export const API_VERSION = '1.2.0'
 
 export interface Option<T extends string = string> {
   value: T
@@ -356,8 +356,10 @@ export const LIMITS = {
   maxNewsKeywords: 130,
   keywordMaxLength: 48,
   sessionTtlMs: 7 * 24 * 60 * 60 * 1000,
-  loginWindowMs: 15 * 60 * 1000,
-  loginMaxAttempts: 5,
+  loginMaxAttempts: 3,
+  loginLockoutMs: 60 * 60 * 1000,
+  loginIpMaxAttempts: 30,
+  loginIpWindowMs: 15 * 60 * 1000,
   commandRatePerMinute: 10,
   chatRatePerMinute: 30,
   botRatePerMinute: 60,

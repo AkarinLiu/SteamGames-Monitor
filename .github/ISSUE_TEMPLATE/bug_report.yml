@@ -36,7 +36,7 @@ body:
     attributes:
       label: 版本 / Version
       description: 可在页面底部、镜像标签或 package.json 中查看 / See the UI footer, image tag, or package.json
-      placeholder: 1.1.6
+      placeholder: 1.2.0
     validations:
       required: true
 
