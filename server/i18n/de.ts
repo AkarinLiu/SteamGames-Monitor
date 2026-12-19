@@ -11,14 +11,14 @@ export const de: BotMessages = {
     '/resume <ID|AppID|Name> — Prüfung fortsetzen',
     '/check <ID|AppID|Name> — Jetzt prüfen',
     '/price <ID|AppID|Name> — Aktuellen Preis anzeigen',
+    '/search <Stichwort> [--limit 5] — Steam-Shop durchsuchen',
     '/list [--all] [--sale] [--paused] [--page 2] — Monitore auflisten',
     '/events [--item ID] [--limit 10] — Letzte Ereignisse anzeigen',
     '/cancel — Ausstehende Auswahl abbrechen',
     '',
-    'Betrachter können /help /list /price /events nutzen; alle anderen Befehle erfordern Admin-Rechte.',
+    'Betrachter können /help /list /price /search /events nutzen; alle anderen Befehle erfordern Admin-Rechte.',
   ].join('\n'),
-  viewerDenied:
-    'Nicht autorisiert: Betrachter können nur /help, /list, /price und /events nutzen.',
+  viewerDenied: 'Nicht autorisiert: Betrachter können nur /help, /list, /price, /search und /events nutzen.',
   cancelDone: 'Ausstehende Auswahl abgebrochen.',
   unexpected: 'Unerwartetes Ergebnis.',
   unknownCommandReply: 'Unbekannter Befehl. Sende /help für die Hilfe.',
@@ -183,4 +183,10 @@ export const de: BotMessages = {
     'Nicht autorisiert. Bitte den Bot-Besitzer, deine Plattform-ID zur Allowlist hinzuzufügen.',
   authorizePrompt:
     'Du hast noch keine Berechtigung für "{bot}". Sende den folgenden Link an den Bot-Besitzer; wenn du der Besitzer bist, melde dich in der Weboberfläche an und bestätige (30 Minuten gültig):',
+  detailDiscountExpiration: 'Angebotsende: {date}',
+  notificationDiscountExpiresAt: 'Angebotsende: {time}',
+  searchUsage: 'Verwendung: /search <Stichwort> [--limit 5]',
+  searchEmpty: 'Kein Steam-Shop-Eintrag zu "{query}" gefunden.',
+  searchHeader: 'Steam-Suchergebnisse für "{query}":',
+  searchLine: '{index}. {name} ({appid}) · {price}',
 }

@@ -371,7 +371,15 @@ onMounted(() => {
                   :tone="monitorStatusTone(monitor)"
                 />
               </td>
-              <td class="num"><PriceTag :monitor="monitor" /></td>
+              <td class="num">
+                <PriceTag :monitor="monitor" />
+                <div
+                  v-if="monitor.discountPercent > 0 && monitor.discountExpiresAt"
+                  class="faint small"
+                >
+                  {{ $tf('截止 {date}', { date: formatDateTime(monitor.discountExpiresAt, timezone) }) }}
+                </div>
+              </td>
               <td class="num">
                 {{ monitor.minDiscountPercent ?? session.user?.minDiscountPercent ?? 0 }}%
               </td>

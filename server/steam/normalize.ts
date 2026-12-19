@@ -14,6 +14,65 @@ function asNumber(value: unknown): number | null {
   return null
 }
 
+/**
+ * Steam timestamps are normally Unix seconds, but a few responses / proxies
+ * expose milliseconds or an ISO string. Normalize all of them to epoch ms.
+ */
+function asTimestampMs(value: unknown): number | null {
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value) || value <= 0) return null
+    return Math.trunc(value >= 1_000_000_000_000 ? value : value * 1000)
+  }
+  if (typeof value === 'string' && value.trim()) {
+    const numeric = Number(value)
+    if (Number.isFinite(numeric)) return asTimestampMs(numeric)
+    const parsed = Date.parse(value)
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null
+  }
+  return null
+}
+
+/**
+ * Different Steam responses put the discount deadline in different places:
+ * recent appdetails responses use `price_overview.discount_expiration`, while
+ * cached/older payloads may expose it at the data root or on package options.
+ */
+function findDiscountExpiresAt(data: Json, priceRaw: Json | null): number | null {
+  const candidates: unknown[] = []
+  const pushTimestamp = (source: Json | null): void => {
+    if (!source) return
+    candidates.push(
+      source.discount_expiration,
+      source.discount_expiration_utc,
+      source.sale_end,
+      source.sale_end_at,
+    )
+  }
+  pushTimestamp(priceRaw)
+  pushTimestamp(data)
+
+  const groups = Array.isArray(data.package_groups) ? data.package_groups : []
+  for (const group of groups) {
+    if (!group || typeof group !== 'object') continue
+    const subs = (group as Json).subs
+    if (!Array.isArray(subs)) continue
+    for (const sub of subs) {
+      if (!sub || typeof sub !== 'object') continue
+      const entry = sub as Json
+      pushTimestamp(entry)
+      if (entry.price && typeof entry.price === 'object') {
+        pushTimestamp(entry.price as Json)
+      }
+    }
+  }
+
+  for (const candidate of candidates) {
+    const timestamp = asTimestampMs(candidate)
+    if (timestamp !== null) return timestamp
+  }
+  return null
+}
+
 function normalizePrice(raw: unknown): NormalizedPrice | null {
   if (!raw || typeof raw !== 'object') return null
   const price = raw as Json
@@ -30,6 +89,7 @@ function normalizePrice(raw: unknown): NormalizedPrice | null {
     discountPercent,
     initialFormatted: asString(price.initial_formatted) ?? fallbackFormatted(initialRaw),
     finalFormatted: asString(price.final_formatted) ?? fallbackFormatted(finalRaw),
+    discountExpiresAt: null,
   }
 }
 
@@ -61,12 +121,21 @@ function normalizePriceState(data: Json, price: NormalizedPrice | null): PriceSt
  * cached, which is what the previous code assumed.
  */
 export function withPriceState(app: NormalizedApp): NormalizedApp {
-  if (app.priceState) return app
+  const withExpiration = (price: NormalizedPrice): NormalizedPrice =>
+    price.discountExpiresAt === undefined ? { ...price, discountExpiresAt: null } : price
+
+  if (app.priceState) {
+    if (app.priceState.status !== 'priced') return app
+    const price = withExpiration(app.priceState.price)
+    return price === app.priceState.price
+      ? app
+      : { ...app, priceState: { ...app.priceState, price } }
+  }
   // Apps cached by older builds carry no `priceState`; only `price` survives.
   return {
     ...app,
     priceState: app.price
-      ? { status: 'priced', price: app.price }
+      ? { status: 'priced', price: withExpiration(app.price) }
       : { status: 'unavailable', reason: 'not_sold' },
   }
 }
@@ -95,7 +164,14 @@ export function normalizeAppDetails(appid: number, raw: unknown): NormalizedApp 
   const fullgameRaw =
     data.fullgame && typeof data.fullgame === 'object' ? (data.fullgame as Json) : null
   const fullgameAppid = fullgameRaw ? asNumber(fullgameRaw.appid) : null
-  const price = normalizePrice(data.price_overview)
+  const priceRaw =
+    data.price_overview && typeof data.price_overview === 'object'
+      ? (data.price_overview as Json)
+      : null
+  const price = normalizePrice(priceRaw)
+  if (price && price.discountPercent > 0) {
+    price.discountExpiresAt = findDiscountExpiresAt(data, priceRaw)
+  }
 
   return {
     appid: asNumber(data.steam_appid) ?? appid,

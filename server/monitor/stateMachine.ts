@@ -27,6 +27,7 @@ export interface MonitorState {
   isFree: boolean
   priceUnavailable: boolean
   saleStartedAt: number | null
+  discountExpiresAt: number | null
   unavailableSince: number | null
   delistedNotifiedAt: number | null
   delistingWarningAt: number | null
@@ -71,6 +72,7 @@ export function monitorRowToState(row: MonitorRow): MonitorState {
     isFree: Number(row.is_free) === 1,
     priceUnavailable: Number(row.price_unavailable) === 1,
     saleStartedAt: row.sale_started_at,
+    discountExpiresAt: row.discount_expires_at,
     unavailableSince: row.unavailable_since,
     delistedNotifiedAt: row.delisted_notified_at,
     delistingWarningAt: row.delisting_warning_at,
@@ -125,6 +127,7 @@ function unavailablePatch(
       baselinePending: false,
       priceUnavailable: false,
       saleStartedAt: null,
+      discountExpiresAt: null,
     },
     events,
   }
@@ -163,6 +166,7 @@ function priceUnavailablePatch(prev: MonitorState, next: NormalizedApp): Monitor
     isFree: keepPrice ? prev.isFree : false,
     priceUnavailable: true,
     saleStartedAt: keepPrice ? prev.saleStartedAt : null,
+    discountExpiresAt: keepPrice ? prev.discountExpiresAt : null,
     unavailableSince: null,
     delistedNotifiedAt: null,
     delistingWarningAt: prev.delistingWarningAt,
@@ -207,6 +211,8 @@ export function deriveMonitorUpdate(input: DeriveInput): DeriveResult {
   const priceFinalFormatted = next.price?.finalFormatted ?? null
   const releaseStatus: ReleaseStatus = next.release.comingSoon ? 'coming_soon' : 'released'
   const releaseDateText = next.release.dateText
+  const discountExpiresAt =
+    discountPercent > 0 ? (next.price?.discountExpiresAt ?? null) : null
   const saleStartedAt =
     discountPercent > 0
       ? prev.discountPercent > 0 && prev.saleStartedAt
@@ -261,6 +267,7 @@ export function deriveMonitorUpdate(input: DeriveInput): DeriveResult {
             unavailableSince: prev.unavailableSince,
             priceFinalFormatted,
             discountPercent,
+            discountExpiresAt,
             previousPriceFinalFormatted: prev.priceFinalFormatted,
             previousDiscountPercent: prev.discountPercent,
           },
@@ -276,6 +283,7 @@ export function deriveMonitorUpdate(input: DeriveInput): DeriveResult {
             unavailableSince: null,
             priceFinalFormatted,
             discountPercent,
+            discountExpiresAt,
             previousPriceFinalFormatted,
             previousDiscountPercent: previousPriceFinalFormatted ? prev.discountPercent : null,
           },
@@ -301,6 +309,7 @@ export function deriveMonitorUpdate(input: DeriveInput): DeriveResult {
             priceFinalFormatted,
             threshold,
             saleStartedAt: effectiveSaleStart,
+            discountExpiresAt,
           },
           `sale_start:${monitorId}:${effectiveSaleStart}`,
         ),
@@ -325,6 +334,7 @@ export function deriveMonitorUpdate(input: DeriveInput): DeriveResult {
             priceFinalFormatted,
             currency,
             saleStartedAt: effectiveSaleStart,
+            discountExpiresAt,
           },
           `sale_change:${monitorId}:${effectiveSaleStart}:${prev.discountPercent}->${discountPercent}:${prev.priceFinalRaw}->${priceFinalRaw}`,
         ),
@@ -343,6 +353,7 @@ export function deriveMonitorUpdate(input: DeriveInput): DeriveResult {
             oldPriceFinalFormatted: prev.priceFinalFormatted,
             priceInitialFormatted,
             saleStartedAt: prev.saleStartedAt,
+            previousDiscountExpiresAt: prev.discountExpiresAt,
           },
           `sale_end:${monitorId}:${prev.saleStartedAt}`,
         ),
@@ -390,6 +401,7 @@ export function deriveMonitorUpdate(input: DeriveInput): DeriveResult {
       isFree: next.isFree,
       priceUnavailable: false,
       saleStartedAt,
+      discountExpiresAt,
       unavailableSince: null,
       delistedNotifiedAt: null,
       delistingWarningAt: wasUnavailable ? null : prev.delistingWarningAt,

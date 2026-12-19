@@ -260,6 +260,13 @@ onMounted(() => {
             <dd>{{ effectiveMinDiscount }}%</dd>
             <dt>{{ $t("新闻预警") }}</dt>
             <dd>{{ monitor.newsWatch ? $t("已启用") : $t("已关闭") }}</dd>
+            <template v-if="monitor.discountPercent > 0 && monitor.discountExpiresAt">
+              <dt>{{ $t("优惠截止") }}</dt>
+              <dd>
+                {{ formatDateTime(monitor.discountExpiresAt, timezone) }}
+                <span class="faint small">· {{ formatRelative(monitor.discountExpiresAt) }}</span>
+              </dd>
+            </template>
             <template v-if="monitor.delistingWarningAt">
               <dt>{{ $t("下架新闻预警") }}</dt>
               <dd>
@@ -315,6 +322,7 @@ onMounted(() => {
                   <th>{{ $t("状态") }}</th>
                   <th class="num">{{ $t("价格") }}</th>
                   <th class="num">{{ $t("折扣") }}</th>
+                  <th>{{ $t("优惠截止") }}</th>
                   <th>{{ $t("备注") }}</th>
                 </tr>
               </thead>
@@ -343,6 +351,13 @@ onMounted(() => {
                   <td class="num small">
                     {{ snapshot.discountPercent > 0 ? `-${snapshot.discountPercent}%` : '—' }}
                   </td>
+                  <td class="small nowrap">
+                    {{
+                      snapshot.discountPercent > 0 && snapshot.discountExpiresAt
+                        ? formatDateTime(snapshot.discountExpiresAt, timezone)
+                        : '—'
+                    }}
+                  </td>
                   <td class="small faint">
                     <span v-if="snapshot.suppressed" class="badge badge-neutral">{{ $t("基线") }}</span>
                     <span v-if="snapshot.errorCode" class="badge badge-warning">
@@ -351,7 +366,7 @@ onMounted(() => {
                   </td>
                 </tr>
                 <tr v-if="snapshots.length === 0">
-                  <td colspan="5" class="small faint">{{ $t("暂无快照") }}</td>
+                  <td colspan="6" class="small faint">{{ $t("暂无快照") }}</td>
                 </tr>
               </tbody>
             </table>
@@ -376,6 +391,18 @@ onMounted(() => {
                   })
                 : $t("当前不在跟踪中的促销状态")
             }}
+          </p>
+          <p
+            v-if="monitor.discountPercent > 0 && monitor.discountExpiresAt"
+            class="faint small"
+            style="margin-top: 4px"
+          >
+            {{
+              $tf('优惠截止：{date}', {
+                date: formatDateTime(monitor.discountExpiresAt, timezone),
+              })
+            }}
+            · {{ formatRelative(monitor.discountExpiresAt) }}
           </p>
         </section>
 

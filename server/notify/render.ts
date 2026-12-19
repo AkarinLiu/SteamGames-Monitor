@@ -34,11 +34,22 @@ function buildEventLines(
   event: MonitorEvent,
   monitor: MonitorRow,
   messages: BotMessages,
+  timezone: string | null,
 ): string[] {
   const p = event.payload
   const name = asString(p.name) ?? monitor.name
   const region = asString(p.region) ?? monitor.region
   const lines: string[] = []
+  const discountExpiresAt = asNumber(p.discountExpiresAt)
+  const pushDiscountExpiration = (): void => {
+    if (discountExpiresAt) {
+      lines.push(
+        fmt(messages.notificationDiscountExpiresAt, {
+          time: formatDateTime(discountExpiresAt, timezone),
+        }),
+      )
+    }
+  }
 
   switch (event.type) {
     case 'release': {
@@ -71,6 +82,7 @@ function buildEventLines(
       if (threshold !== null) {
         lines.push(fmt(messages.notificationThresholdReached, { threshold }))
       }
+      pushDiscountExpiration()
       break
     }
     case 'sale_change': {
@@ -87,6 +99,7 @@ function buildEventLines(
       if (oldFinal && final) {
         lines.push(fmt(messages.notificationPriceChange, { old: oldFinal, new: final }))
       }
+      pushDiscountExpiration()
       break
     }
     case 'sale_end': {
@@ -165,6 +178,7 @@ function buildEventLines(
       if (previousFinal && previousFinal !== final) {
         lines.push(fmt(messages.notificationRestoredPreviousPrice, { price: previousFinal }))
       }
+      pushDiscountExpiration()
       break
     }
     case 'check_error': {
@@ -209,7 +223,7 @@ export function renderEventMessage(
   const name = asString(event.payload.name) ?? monitor.name
   const storeUrl = asString(event.payload.storeUrl) ?? monitor.store_url
   const title = eventTitle(event.type, name, messages)
-  const lines = buildEventLines(event, monitor, messages)
+  const lines = buildEventLines(event, monitor, messages, timezone)
   const footer = buildFooter(event, timezone, messages)
   const markdown = `**${title}**\n${lines.join('\n')}\n[${messages.notificationViewOnSteam}](${storeUrl})\n${footer}`
   const text = `${title}\n${lines.join('\n')}\n${storeUrl}\n${footer}`

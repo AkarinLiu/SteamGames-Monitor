@@ -11,14 +11,14 @@ export const koKP: BotMessages = {
     '/resume <id|appid|이름> — 검사 재개',
     '/check <id|appid|이름> — 지금 검사',
     '/price <id|appid|이름> — 현재 가격 보기',
+    '/search <키워드> [--limit 5] — Steam 상점 검색',
     '/list [--all] [--sale] [--paused] [--page 2] — 감시항목 목록 보기',
     '/events [--item id] [--limit 10] — 최근 사건 보기',
     '/cancel — 대기중인 선택 취소',
     '',
-    '열람자는 /help /list /price /events를 사용할 수 있으며, 기타 명령은 관리자 권한이 필요합니다.',
+    '열람자는 /help /list /price /search /events를 사용할 수 있으며, 기타 명령은 관리자 권한이 필요합니다.',
   ].join('\n'),
-  viewerDenied:
-    '권한 없음: 열람자는 /help, /list, /price, /events만 사용할 수 있습니다.',
+  viewerDenied: '권한 없음: 열람자는 /help, /list, /price, /search, /events만 사용할 수 있습니다.',
   cancelDone: '대기중인 선택을 취소했습니다.',
   unexpected: '예상하지 못한 결과입니다.',
   unknownCommandReply: '알수없는 명령입니다. /help를 보내 리용법을 확인하세요.',
@@ -181,4 +181,10 @@ export const koKP: BotMessages = {
     '권한이 없습니다. 봇 소유자에게 플랫폼 ID를 허용 목록에 추가하도록 요청하세요.',
   authorizePrompt:
     '아직 "{bot}" 사용 권한이 없습니다. 아래 링크를 봇 소유자에게 보내세요. 소유자인 경우 브라우저에서 로그인하여 승인하세요(30분 동안 유효):',
+  detailDiscountExpiration: '할인 종료: {date}',
+  notificationDiscountExpiresAt: '할인 종료: {time}',
+  searchUsage: '사용법: /search <키워드> [--limit 5]',
+  searchEmpty: '"{query}"와 일치하는 Steam 상점 항목을 찾지 못했습니다.',
+  searchHeader: 'Steam 검색 결과 "{query}":',
+  searchLine: '{index}. {name} ({appid}) · {price}',
 }

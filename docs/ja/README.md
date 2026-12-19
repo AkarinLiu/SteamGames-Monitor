@@ -19,7 +19,7 @@
 
 ## 技術スタック
 
-- Node.js 24 + TypeScript（ESM）、Hono、`node:sqlite`（WAL）、Zod、Nodemailer
+- Node.js 26 + TypeScript（ESM）、Hono、`node:sqlite`（WAL）、Zod、Nodemailer
 - Vue 3 + Vite + Pinia + Vue Router（ビルド成果物は Node プロセスが直接配信）
 - テスト：Vitest（ユニット）、Playwright（エンドツーエンド）
 
@@ -70,13 +70,13 @@ pnpm start   # 事前にビルドが必要。API と静的フロントエンド�
 
 ## Docker Compose でのデプロイ
 
-GitHub Actions は `main` ブランチへのプッシュ時にスナップショットイメージ（`dev`）を公開し、安定版タグ（例：`v1.2.0`）のプッシュ時にセマンティックバージョンを公開して `latest` をその安定版に向けます：
+GitHub Actions は `main` ブランチへのプッシュ時にスナップショットイメージ（`dev`）を公開し、安定版タグ（例：`v1.3.0`）のプッシュ時にセマンティックバージョンを公開して `latest` をその安定版に向けます：
 
 ```bash
 # 最新の安定版
 docker pull akarinliu2000/steamgames-monitor:latest
-# 現在の 1.2.0 安定版
-docker pull akarinliu2000/steamgames-monitor:1.2.0
+# 現在の 1.3.0 安定版
+docker pull akarinliu2000/steamgames-monitor:1.3.0
 # main ブランチの最新スナップショット
 docker pull akarinliu2000/steamgames-monitor:dev
 ```
@@ -85,17 +85,17 @@ docker pull akarinliu2000/steamgames-monitor:dev
 
 | タグ | ベースイメージ | 説明 |
 | --- | --- | --- |
-| `latest` / `1.2.0` / `1.2` | Debian slim（`node:24-bookworm-slim`） | 最新の安定版 |
-| `latest-alpine` / `1.2.0-alpine` / `1.2-alpine` | Alpine（`node:24-alpine`） | 最新の安定版 Alpine |
+| `latest` / `1.3.0` / `1.3` | Debian slim（`node:26-bookworm-slim`） | 最新の安定版 |
+| `latest-alpine` / `1.3.0-alpine` / `1.3-alpine` | Alpine（`node:26-alpine`） | 最新の安定版 Alpine |
 | `dev` | Debian slim | `main` ブランチの最新スナップショット |
 | `dev-alpine` | Alpine | `main` ブランチの最新 Alpine スナップショット |
 
-`latest` は非プレリリースタグ（例：`v1.2.0`）でのみ移動します。`-rc` / `-beta` を含むタグは `latest` を上書きしません。`main` ブランチの通常のコミットは `dev` / `dev-alpine` と `sha-*` タグのみを更新します。
+`latest` は非プレリリースタグ（例：`v1.3.0`）でのみ移動します。`-rc` / `-beta` を含むタグは `latest` を上書きしません。`main` ブランチの通常のコミットは `dev` / `dev-alpine` と `sha-*` タグのみを更新します。
 
 ```bash
 docker pull akarinliu2000/steamgames-monitor:latest-alpine
 # Alpine 版をローカルでビルド
-docker build --build-arg BASE_IMAGE=node:24-alpine -t steam-monitor:alpine .
+docker build --build-arg BASE_IMAGE=node:26-alpine -t steam-monitor:alpine .
 ```
 
 イメージを直接実行する場合：
@@ -145,7 +145,7 @@ Docker Hub のアドレス：<https://hub.docker.com/r/akarinliu2000/steamgames-
 `.github/workflows/dockerhub.yml` は `main` ブランチへのプッシュ時に `dev` スナップショットを公開し、安定版タグのプッシュ時にセマンティックバージョンを公開して `latest` を更新します：
 
 - リポジトリの Secrets に `DOCKERHUB_USERNAME` と `DOCKERHUB_TOKEN`（Docker Hub Access Token、Read & Write 権限が必要）を設定する必要があります。
-- 現在のイメージ：`docker.io/akarinliu2000/steamgames-monitor:latest`、`:1.2.0`、`:dev`（Debian）、および対応する `-alpine` バージョン。いずれも amd64/arm64 のマルチアーキテクチャです。
+- 現在のイメージ：`docker.io/akarinliu2000/steamgames-monitor:latest`、`:1.3.0`、`:dev`（Debian）、および対応する `-alpine` バージョン。いずれも amd64/arm64 のマルチアーキテクチャです。
 - Docker Hub リポジトリは公開済みで、匿名のまま直接プルできます。
 - 組織の名前空間を使用する場合は、リポジトリ変数 `DOCKERHUB_REPOSITORY`（例：`myorg/steamgames-monitor`）を追加できます。
 

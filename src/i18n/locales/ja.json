@@ -877,5 +877,17 @@
   "Stream 模式由服务端主动连接钉钉，无需公网回调地址；钉钉后台需将机器人消息接收模式设为 Stream 并发布应用。 App Key、App Secret 与 Robot Code 同时填写后，机器人还可以推送事件通知。": "Stream モードではサーバー側から DingTalk に主動的に接続するため、公開コールバック URL は不要です。DingTalk の管理画面でボットのメッセージ受信モードを Stream に設定し、アプリを公開する必要があります。App Key、App Secret、Robot Code を同時に入力すると、ボットはイベント通知もプッシュできます。",
   "Stream 长连接": "Stream 長接続",
   "Stream 长连接（推荐）": "Stream 長接続（推奨）",
-  "WebHook 地址": "WebHook URL"
+  "WebHook 地址": "WebHook URL",
+  "/search <关键词> [--limit 5]": "/search <キーワード> [--limit 5]",
+  "保存渠道后会生成 RSS 订阅地址，可在编辑渠道时复制。": "チャネルを保存すると RSS フィード URL が生成されます。編集画面でコピーできます。",
+  "截止 {date}": "終了 {date}",
+  "配置群机器人、自定义 WebHook、Gotify / Bark 推送、SMTP 邮件或 RSS 订阅，状态变化会自动推送。": "グループボット、カスタム WebHook、Gotify / Bark プッシュ、SMTP メール、または RSS フィードを設定すると、状態変化が自動的に通知されます。",
+  "搜索 Steam 商店": "Steam ストアを検索",
+  "通过企业微信、飞书、钉钉群机器人、自定义 WebHook、Gotify / Bark 推送、SMTP 邮件或 RSS 订阅接收状态变化通知。": "WeCom・Feishu・DingTalk のグループボット、カスタム WebHook、Gotify / Bark プッシュ、SMTP メール、RSS フィードで状態変化の通知を受け取ります。",
+  "优惠截止": "セール終了",
+  "优惠截止：{date}": "セール終了：{date}",
+  "在任意 RSS 阅读器中订阅此地址，事件会按所选类型更新。": "任意の RSS リーダーでこのアドレスを購読すると、選択した種類のイベントが更新されます。",
+  "RSS 订阅": "RSS フィード",
+  "RSS 订阅地址": "RSS フィード URL",
+  "Steam 未返回优惠截止时间时，sale_end 依赖下一次检查发现折扣归零；返回截止时间时会在截止后尽快复查。": "Steam が割引終了時刻を返さない場合、sale_end は次回チェックで割引が終了したことを検出するまで待ちます。終了時刻が返された場合は、終了直後に再チェックします。"
 }

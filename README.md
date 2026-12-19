@@ -4,23 +4,23 @@
 
 界面支持简体中文、繁体中文、英语、德语、法语、意大利语、日语、韩语、朝鲜语、荷兰语和俄语，可在页面右上角切换；该设置独立于 Steam 内容语言。
 
-自托管的多用户 Steam 游戏 / DLC 销售状态监控系统。使用 SQLite 存储数据，监控**即将停售 / 下架、打折、发售**，并通过企业微信群机器人、飞书机器人、钉钉机器人、Gotify / Bark 推送或 SMTP 邮件通知。
+自托管的多用户 Steam 游戏 / DLC 销售状态监控系统。使用 SQLite 存储数据，监控**即将停售 / 下架、打折、发售**，并通过企业微信群机器人、飞书机器人、钉钉机器人、Gotify / Bark 推送、SMTP 邮件或 RSS 订阅通知。
 同一个进程同时提供 Web 界面、REST API、Steam 轮询调度、通知投递队列、飞书 / Lark / 钉钉回调，以及飞书、钉钉 Stream 和企业微信长连接，适合单机 Docker Compose 部署。
 
 ## 功能
 
 - **多用户独立账号**：管理员创建账号，每个用户拥有独立的监控项、事件、通知渠道和指令机器人，数据严格隔离。
 - **监控项**：支持 appid、商店链接、名称搜索；支持批量导入基础游戏的全部 DLC。
-- **状态变化**：发售（coming soon 翻转）、发售日期确定 / 变更、促销开始 / 变化 / 结束、原价变化、不可用（下架）与恢复。
+- **状态变化**：发售（coming soon 翻转）、发售日期确定 / 变更、促销开始 / 变化 / 结束、原价变化、不可用（下架）与恢复；记录 Steam 返回的优惠截止日期，并在列表、详情、事件、通知与机器人查询中展示，临近截止时会提前复查。
 - **下架预警**：商店可购状态连续两次翻转才确认下架；同时扫描 Steam 新闻 / 公告，内置中、英、日、韩、俄等多语言下架关键词，覆盖停售、停止运营、授权到期等信号，并过滤“不会下架”“仅退出订阅 / 免费转付费”等否定与无关语境（启发式，仅作参考）。
-- **通知渠道**：企业微信群机器人、飞书自定义机器人、钉钉自定义机器人、自定义 WebHook、Gotify / Bark 推送、SMTP 邮件；失败自动重试。
-- **指令机器人**：飞书 / Lark 应用机器人（扫码一键创建、HTTP 回调或 WebSocket 长连接）、钉钉机器人（扫码一键创建、HTTP 回调或 Stream 长连接）、企业微信智能机器人长连接，支持扫码创建、未授权网页授权和事件通知；支持 `/add`、`/list`、`/price`、`/check`、`/pause`、`/resume`、`/remove`、`/adddlc`、`/events`、`/cancel`；微信 ClawBot 与 QQ Bot 正在按平台官方协议接入。
+- **通知渠道**：企业微信群机器人、飞书自定义机器人、钉钉自定义机器人、自定义 WebHook、Gotify / Bark 推送、SMTP 邮件、RSS 订阅；失败自动重试。
+- **指令机器人**：飞书 / Lark 应用机器人（扫码一键创建、HTTP 回调或 WebSocket 长连接）、钉钉机器人（扫码一键创建、HTTP 回调或 Stream 长连接）、企业微信智能机器人长连接，支持扫码创建、未授权网页授权和事件通知；支持 `/add`、`/list`、`/price`、`/search`、`/check`、`/pause`、`/resume`、`/remove`、`/adddlc`、`/events`、`/cancel`，可通过 `/search` 搜索 Steam 商店；微信 ClawBot 与 QQ Bot 正在按平台官方协议接入。
 - **运维友好**：健康检查、Docker 镜像、数据库在线备份、可配置的数据保留策略。
 - **管理后台增强**：审计日志查看器（支持操作类型/操作者/目标/时间范围筛选）、用户详情抽屉（登录历史 + 行为审计，不展示监控内容）、用户列表搜索与多维筛选、批量用户操作（启用/禁用/强制改密/调整配额/删除）、登录历史表（记录成功与失败尝试）。
 
 ## 技术栈
 
-- Node.js 24 + TypeScript（ESM）、Hono、`node:sqlite`（WAL）、Zod、Nodemailer
+- Node.js 26 + TypeScript（ESM）、Hono、`node:sqlite`（WAL）、Zod、Nodemailer
 - Vue 3 + Vite + Pinia + Vue Router（构建产物由 Node 进程直接托管）
 - 测试：Vitest（单元）、Playwright（端到端）
 
@@ -71,13 +71,13 @@ pnpm start   # 需要先构建；由 Node 同时提供 API 与静态前端
 
 ## Docker Compose 部署
 
-GitHub Actions 在 `main` 分支推送时发布快照镜像（`dev`），在稳定版本 tag（例如 `v1.2.0`）推送时发布语义化版本并把 `latest` 指向该稳定版本：
+GitHub Actions 在 `main` 分支推送时发布快照镜像（`dev`），在稳定版本 tag（例如 `v1.3.0`）推送时发布语义化版本并把 `latest` 指向该稳定版本：
 
 ```bash
 # 最新稳定版
 docker pull akarinliu2000/steamgames-monitor:latest
-# 当前 1.2.0 稳定版
-docker pull akarinliu2000/steamgames-monitor:1.2.0
+# 当前 1.3.0 稳定版
+docker pull akarinliu2000/steamgames-monitor:1.3.0
 # main 分支最新快照
 docker pull akarinliu2000/steamgames-monitor:dev
 ```
@@ -86,17 +86,17 @@ docker pull akarinliu2000/steamgames-monitor:dev
 
 | 标签 | 基础镜像 | 说明 |
 | --- | --- | --- |
-| `latest` / `1.2.0` / `1.2` | Debian slim（`node:24-bookworm-slim`） | 最新稳定版 |
-| `latest-alpine` / `1.2.0-alpine` / `1.2-alpine` | Alpine（`node:24-alpine`） | 最新稳定版 Alpine |
+| `latest` / `1.3.0` / `1.3` | Debian slim（`node:26-bookworm-slim`） | 最新稳定版 |
+| `latest-alpine` / `1.3.0-alpine` / `1.3-alpine` | Alpine（`node:26-alpine`） | 最新稳定版 Alpine |
 | `dev` | Debian slim | `main` 分支最新快照 |
 | `dev-alpine` | Alpine | `main` 分支最新 Alpine 快照 |
 
-`latest` 只会在非预发布 tag（如 `v1.2.0`）上移动；带 `-rc` / `-beta` 的 tag 不会覆盖 `latest`。`main` 分支的普通提交只更新 `dev` / `dev-alpine` 和 `sha-*` 标签。
+`latest` 只会在非预发布 tag（如 `v1.3.0`）上移动；带 `-rc` / `-beta` 的 tag 不会覆盖 `latest`。`main` 分支的普通提交只更新 `dev` / `dev-alpine` 和 `sha-*` 标签。
 
 ```bash
 docker pull akarinliu2000/steamgames-monitor:latest-alpine
 # 本地构建 Alpine 版本
-docker build --build-arg BASE_IMAGE=node:24-alpine -t steam-monitor:alpine .
+docker build --build-arg BASE_IMAGE=node:26-alpine -t steam-monitor:alpine .
 ```
 
 直接用镜像运行：
@@ -146,7 +146,7 @@ Docker Hub 地址：<https://hub.docker.com/r/akarinliu2000/steamgames-monitor>�
 `.github/workflows/dockerhub.yml` 会在 `main` 分支推送时发布 `dev` 快照，在稳定版本 tag 推送时发布语义化版本并更新 `latest`：
 
 - 仓库 Secrets 需要配置 `DOCKERHUB_USERNAME` 与 `DOCKERHUB_TOKEN`（Docker Hub Access Token，需 Read & Write 权限）。
-- 当前镜像：`docker.io/akarinliu2000/steamgames-monitor:latest`、`:1.2.0`、`:dev`（Debian），以及对应的 `-alpine` 版本，均为 amd64/arm64 多架构。
+- 当前镜像：`docker.io/akarinliu2000/steamgames-monitor:latest`、`:1.3.0`、`:dev`（Debian），以及对应的 `-alpine` 版本，均为 amd64/arm64 多架构。
 - Docker Hub 仓库已公开，可直接匿名拉取。
 - 如需使用组织命名空间，可添加仓库变量 `DOCKERHUB_REPOSITORY`（例如 `myorg/steamgames-monitor`）。
 
@@ -186,6 +186,7 @@ gh secret set DOCKERHUB_TOKEN --repo AkarinLiu/SteamGames-Monitor
 - **SMTP**：填写服务器、端口、SSL/TLS、发件人与收件人（多个地址用逗号分隔）。
 - **Gotify**：填写服务器地址与应用 Token，可设置 0–10 的优先级，消息以 Markdown 发送。
 - **Bark**：填写设备 Key 与可选分组；服务器地址留空时使用官方 `https://api.day.app`，也支持自建服务器。
+- **RSS 订阅**：保存后生成带随机令牌的订阅地址（`/rss/<渠道 ID>/<token>.xml`），在任意 RSS 阅读器中订阅；按渠道所选事件类型筛选最近事件。停用或删除渠道后订阅地址立即失效。
 
 密钥使用 `APP_SECRET` 派生的 AES-256-GCM 加密存储；API 不会回传明文，编辑时留空表示保留原值。
 
@@ -232,6 +233,7 @@ gh secret set DOCKERHUB_TOKEN --repo AkarinLiu/SteamGames-Monitor
 /resume <id | appid>
 /check <id | appid | 名称>
 /price <id | appid | 名称>
+/search <关键词> [--limit 5]
 /list [--all] [--sale] [--paused] [--page N]
 /events [--item id] [--limit 10]
 /cancel

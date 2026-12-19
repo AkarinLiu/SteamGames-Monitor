@@ -18,6 +18,7 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import ErrorBanner from '@/components/ErrorBanner.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import QuotaBar from '@/components/QuotaBar.vue'
+import CopyButton from '@/components/CopyButton.vue'
 
 const store = useChannelsStore()
 const session = useSessionStore()
@@ -61,7 +62,11 @@ const deleteBusy = ref(false)
 
 const isSmtp = computed(() => form.type === 'smtp')
 const isPush = computed(() => form.type === 'gotify' || form.type === 'bark')
+const isRss = computed(() => form.type === 'rss')
 const isEditing = computed(() => editing.value !== null)
+const rssFeedUrl = computed(() =>
+  typeof editing.value?.config.feedUrl === 'string' ? editing.value.config.feedUrl : '',
+)
 
 const CHANNEL_DOCS: Record<ChannelType, string> = {
   wecom_bot: 'https://developer.work.weixin.qq.com/document/path/91770',
@@ -71,6 +76,7 @@ const CHANNEL_DOCS: Record<ChannelType, string> = {
   smtp: 'https://nodemailer.com/smtp/',
   gotify: 'https://gotify.net/docs/pushmsg',
   bark: 'https://bark.day.app/#/tutorial',
+  rss: '',
 }
 
 const channelDocsUrl = computed(() => CHANNEL_DOCS[form.type])
@@ -81,6 +87,9 @@ function typeLabel(type: ChannelType): string {
 
 function configSummary(channel: ChannelView): string {
   const config = channel.config
+  if (channel.type === 'rss') {
+    return typeof config.feedUrl === 'string' ? config.feedUrl : ''
+  }
   if (channel.type === 'smtp') {
     const host = typeof config.host === 'string' ? config.host : ''
     const port = typeof config.port === 'number' ? config.port : ''
@@ -174,6 +183,9 @@ function selectAllEvents(): void {
 }
 
 function buildConfig(): Record<string, unknown> | null {
+  if (isRss.value) {
+    return {}
+  }
   if (isSmtp.value) {
     const recipients = form.to
       .split(/[,，;\n]/)
@@ -342,7 +354,7 @@ onMounted(() => {
     <div class="page-header">
       <div>
         <h1>{{ $t("通知渠道") }}</h1>
-        <p>{{ $t("通过企业微信、飞书、钉钉群机器人、自定义 WebHook、Gotify / Bark 推送或 SMTP 邮件接收状态变化通知。") }}</p>
+        <p>{{ $t("通过企业微信、飞书、钉钉群机器人、自定义 WebHook、Gotify / Bark 推送、SMTP 邮件或 RSS 订阅接收状态变化通知。") }}</p>
       </div>
       <div class="page-actions">
         <button class="btn btn-primary" type="button" @click="openCreate">{{ $t("添加渠道") }}</button>
@@ -365,7 +377,7 @@ onMounted(() => {
     <EmptyState
       v-else-if="store.items.length === 0"
       :title='$t("还没有通知渠道")'
-      :description='$t("配置群机器人、自定义 WebHook、Gotify / Bark 推送或 SMTP 邮件，状态变化会自动推送。")'
+      :description='$t("配置群机器人、自定义 WebHook、Gotify / Bark 推送、SMTP 邮件或 RSS 订阅，状态变化会自动推送。")'
     >
       <button class="btn btn-primary" type="button" style="margin-top: 12px" @click="openCreate"> {{ $t("添加第一个渠道") }} </button>
     </EmptyState>
@@ -418,7 +430,12 @@ onMounted(() => {
             </td>
             <td class="right">
               <div class="inline nowrap" style="justify-content: flex-end">
+                <CopyButton
+                  v-if="channel.type === 'rss' && typeof channel.config.feedUrl === 'string'"
+                  :value="channel.config.feedUrl"
+                />
                 <button
+                  v-if="channel.type !== 'rss'"
                   class="btn btn-sm"
                   type="button"
                   :disabled="busyId === channel.id"
@@ -467,7 +484,21 @@ onMounted(() => {
           <a :href="channelDocsUrl" target="_blank" rel="noopener noreferrer"> {{ $t("查看") }} {{ typeLabel(form.type) }} {{ $t("官方接入文档 ↗") }} </a>
         </p>
 
-        <template v-if="isSmtp">
+        <template v-if="isRss">
+          <div v-if="isEditing && rssFeedUrl" class="field">
+            <label for="ch-rss-url">{{ $t("RSS 订阅地址") }}</label>
+            <div class="inline" style="flex-wrap: nowrap">
+              <input id="ch-rss-url" class="input flex-1" :value="rssFeedUrl" readonly />
+              <CopyButton :value="rssFeedUrl" />
+            </div>
+            <span class="field-hint">{{ $t("在任意 RSS 阅读器中订阅此地址，事件会按所选类型更新。") }}</span>
+          </div>
+          <p v-else class="small muted">
+            {{ $t("保存渠道后会生成 RSS 订阅地址，可在编辑渠道时复制。") }}
+          </p>
+        </template>
+
+        <template v-else-if="isSmtp">
           <div class="grid-2">
             <div class="field">
               <label for="ch-host">{{ $t("SMTP 服务器") }}</label>

@@ -19,7 +19,7 @@ Un unico processo espone contemporaneamente l'interfaccia Web, l'API REST, lo sc
 
 ## Stack tecnologico
 
-- Node.js 24 + TypeScript (ESM), Hono, `node:sqlite` (WAL), Zod, Nodemailer
+- Node.js 26 + TypeScript (ESM), Hono, `node:sqlite` (WAL), Zod, Nodemailer
 - Vue 3 + Vite + Pinia + Vue Router (gli artefatti di build sono serviti direttamente dal processo Node)
 - Test: Vitest (unit), Playwright (end-to-end)
 
@@ -70,13 +70,13 @@ In ambienti con proxy è possibile usare `HTTPS_PROXY`, `NODE_USE_ENV_PROXY=1` e
 
 ## Deployment con Docker Compose
 
-GitHub Actions pubblica un'immagine snapshot (`dev`) a ogni push sul branch `main` e, in occasione del push di un tag di versione stabile (ad esempio `v1.2.0`), pubblica una versione semantica e punta `latest` a quella versione stabile:
+GitHub Actions pubblica un'immagine snapshot (`dev`) a ogni push sul branch `main` e, in occasione del push di un tag di versione stabile (ad esempio `v1.3.0`), pubblica una versione semantica e punta `latest` a quella versione stabile:
 
 ```bash
 # Ultima versione stabile
 docker pull akarinliu2000/steamgames-monitor:latest
-# Versione stabile 1.2.0 corrente
-docker pull akarinliu2000/steamgames-monitor:1.2.0
+# Versione stabile 1.3.0 corrente
+docker pull akarinliu2000/steamgames-monitor:1.3.0
 # Ultimo snapshot del branch main
 docker pull akarinliu2000/steamgames-monitor:dev
 ```
@@ -85,17 +85,17 @@ L'immagine supporta `linux/amd64` e `linux/arm64`; Docker seleziona automaticame
 
 | Tag | Immagine di base | Descrizione |
 | --- | --- | --- |
-| `latest` / `1.2.0` / `1.2` | Debian slim (`node:24-bookworm-slim`) | Ultima versione stabile |
-| `latest-alpine` / `1.2.0-alpine` / `1.2-alpine` | Alpine (`node:24-alpine`) | Ultima versione stabile Alpine |
+| `latest` / `1.3.0` / `1.3` | Debian slim (`node:26-bookworm-slim`) | Ultima versione stabile |
+| `latest-alpine` / `1.3.0-alpine` / `1.3-alpine` | Alpine (`node:26-alpine`) | Ultima versione stabile Alpine |
 | `dev` | Debian slim | Ultimo snapshot del branch `main` |
 | `dev-alpine` | Alpine | Ultimo snapshot Alpine del branch `main` |
 
-`latest` viene spostato solo su tag non pre-release (come `v1.2.0`); i tag con `-rc` / `-beta` non sovrascrivono `latest`. I commit ordinari sul branch `main` aggiornano solo i tag `dev` / `dev-alpine` e `sha-*`.
+`latest` viene spostato solo su tag non pre-release (come `v1.3.0`); i tag con `-rc` / `-beta` non sovrascrivono `latest`. I commit ordinari sul branch `main` aggiornano solo i tag `dev` / `dev-alpine` e `sha-*`.
 
 ```bash
 docker pull akarinliu2000/steamgames-monitor:latest-alpine
 # Build locale della versione Alpine
-docker build --build-arg BASE_IMAGE=node:24-alpine -t steam-monitor:alpine .
+docker build --build-arg BASE_IMAGE=node:26-alpine -t steam-monitor:alpine .
 ```
 
 Esecuzione diretta con l'immagine:
@@ -145,7 +145,7 @@ Indirizzo Docker Hub: <https://hub.docker.com/r/akarinliu2000/steamgames-monitor
 `.github/workflows/dockerhub.yml` pubblica lo snapshot `dev` a ogni push sul branch `main` e, al push di un tag di versione stabile, pubblica la versione semantica e aggiorna `latest`:
 
 - Nei Secrets del repository devono essere configurati `DOCKERHUB_USERNAME` e `DOCKERHUB_TOKEN` (Access Token di Docker Hub, con permessi Read & Write).
-- Immagini attuali: `docker.io/akarinliu2000/steamgames-monitor:latest`, `:1.2.0`, `:dev` (Debian) e le corrispondenti versioni `-alpine`, tutte multi-architettura amd64/arm64.
+- Immagini attuali: `docker.io/akarinliu2000/steamgames-monitor:latest`, `:1.3.0`, `:dev` (Debian) e le corrispondenti versioni `-alpine`, tutte multi-architettura amd64/arm64.
 - Il repository Docker Hub è pubblico ed è possibile eseguire il pull in modo anonimo.
 - Se desidera usare un namespace di organizzazione, può aggiungere la variabile di repository `DOCKERHUB_REPOSITORY` (ad esempio `myorg/steamgames-monitor`).
 

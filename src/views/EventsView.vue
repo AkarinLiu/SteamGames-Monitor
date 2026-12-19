@@ -150,7 +150,7 @@ onMounted(() => {
         </div>
 
         <p class="small muted" style="margin: 8px 0">
-          {{ eventSummary(event.type, event.payload) }}
+          {{ eventSummary(event.type, event.payload, timezone) }}
           <a
             v-if="event.type === 'delisting_warning' && newsUrlOf(event.payload)"
             :href="newsUrlOf(event.payload) ?? '#'"

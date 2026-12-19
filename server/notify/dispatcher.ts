@@ -15,6 +15,8 @@ export function enqueueEventDeliveries(db: Db, event: MonitorEvent): number {
   const channels = listEnabledChannels(db, event.userId)
   let created = 0
   for (const channel of channels) {
+    // RSS feeds are pulled on demand from the events table; no delivery row is needed.
+    if (channel.type === 'rss') continue
     const types = safeJsonParse<string[]>(channel.event_types_json, [])
     if (!channelAcceptsEvent(types, event.type)) continue
     const delivery = createEventDelivery(db, {

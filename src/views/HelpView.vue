@@ -12,6 +12,7 @@ const commands = [
   { command: '/resume <id|appid>', description: t("恢复检查") },
   { command: t("/check <id|appid|名称>"), description: t("立即检查（绕过缓存）") },
   { command: t("/price <id|appid|名称>"), description: t("查询当前价格与状态") },
+  { command: t("/search <关键词> [--limit 5]"), description: t("搜索 Steam 商店") },
   { command: '/list [--all] [--sale] [--paused] [--page N]', description: t("列出监控项") },
   { command: '/events [--item id] [--limit 10]', description: t("查看最近事件") },
   { command: '/cancel', description: t("取消正在等待的选择（搜索多个结果时）") },
@@ -33,7 +34,7 @@ const commands = [
           <div class="card-title">
             <h2>{{ $t("斜杠指令") }}</h2>
           </div>
-          <p class="small muted"> {{ $t("指令作用于机器人所属账号的数据。所有平台用户（包括扫码时识别的所有者）都需要先通过网页授权或加入允许名单，否则只会收到授权链接；允许名单中的") }} <code>viewer</code> {{ $t("只能执行") }} <code>/list</code>、<code>/price</code>、<code>/events</code>。
+          <p class="small muted"> {{ $t("指令作用于机器人所属账号的数据。所有平台用户（包括扫码时识别的所有者）都需要先通过网页授权或加入允许名单，否则只会收到授权链接；允许名单中的") }} <code>viewer</code> {{ $t("只能执行") }} <code>/list</code>、<code>/price</code>、<code>/search</code>、<code>/events</code>。
           </p>
           <div class="table-wrap">
             <table class="table">
@@ -147,7 +148,7 @@ const commands = [
             <h2>{{ $t("已知限制") }}</h2>
           </div>
           <ul class="small muted" style="padding-left: 1.2rem; margin: 0">
-            <li>{{ $t("无法获得精确促销结束时间，") }}<code>sale_end</code> {{ $t("依赖下一次检查发现折扣归零。") }}</li>
+            <li>{{ $t("Steam 未返回优惠截止时间时，sale_end 依赖下一次检查发现折扣归零；返回截止时间时会在截止后尽快复查。") }}</li>
             <li><code>success:false</code> {{ $t("无法区分已下架、区域不可售与非法 appid。") }}</li>
             <li>{{ $t("单实例部署，SQLite 单写者，无 HA。") }}</li>
             <li>{{ $t("企业微信群机器人 Webhook 只能发送；群内指令需使用智能机器人长连接。") }}</li>

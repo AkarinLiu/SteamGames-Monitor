@@ -27,6 +27,7 @@ export interface ScheduleState {
   consecutiveUnavailable: number
   releaseStatus: string
   discountPercent: number
+  discountExpiresAt?: number | null
 }
 
 export function computeNextCheckAt(
@@ -48,7 +49,14 @@ export function computeNextCheckAt(
     return now + jitterMs(COMING_SOON_INTERVAL_MS, 0.2, random)
   }
   if (state.discountPercent > 0) {
-    return now + jitterMs(SALE_INTERVAL_MS, 0.2, random)
+    const saleDelay = jitterMs(SALE_INTERVAL_MS, 0.2, random)
+    const expiresAt = state.discountExpiresAt
+    if (expiresAt && expiresAt > now) {
+      // Check shortly after the known deadline so sale_end is reported promptly.
+      const afterExpiry = expiresAt - now + 60_000
+      return now + Math.min(saleDelay, afterExpiry)
+    }
+    return now + saleDelay
   }
   const pollSeconds = Math.min(
     LIMITS.maxPollIntervalSeconds,
@@ -75,5 +83,6 @@ export function monitorToScheduleState(row: MonitorRow): ScheduleState {
     consecutiveUnavailable: Number(row.consecutive_unavailable),
     releaseStatus: row.release_status,
     discountPercent: Number(row.discount_percent),
+    discountExpiresAt: row.discount_expires_at,
   }
 }

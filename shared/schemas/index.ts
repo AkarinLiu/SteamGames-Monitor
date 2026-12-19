@@ -317,6 +317,8 @@ export const BarkChannelConfigSchema = z.object({
   group: z.string().trim().max(64).optional().default(''),
 })
 
+export const RssChannelConfigSchema = z.object({})
+
 export const CHANNEL_CONFIG_SCHEMAS = {
   wecom_bot: WecomChannelConfigSchema,
   feishu_bot: FeishuChannelConfigSchema,
@@ -325,6 +327,7 @@ export const CHANNEL_CONFIG_SCHEMAS = {
   smtp: SmtpConfigSchema,
   gotify: GotifyChannelConfigSchema,
   bark: BarkChannelConfigSchema,
+  rss: RssChannelConfigSchema,
 } as const
 
 const channelCommon = {
@@ -364,6 +367,11 @@ export const CreateChannelSchema = z.discriminatedUnion('type', [
     type: z.literal('bark'),
     ...channelCommon,
     config: BarkChannelConfigSchema,
+  }),
+  z.object({
+    type: z.literal('rss'),
+    ...channelCommon,
+    config: RssChannelConfigSchema.optional().default({}),
   }),
 ])
 

@@ -11,14 +11,14 @@ export const ru: BotMessages = {
     '/resume <id|appid|название> — Возобновить проверки',
     '/check <id|appid|название> — Проверить сейчас',
     '/price <id|appid|название> — Показать текущую цену',
+    '/search <ключевое слово> [--limit 5] — Поиск в магазине Steam',
     '/list [--all] [--sale] [--paused] [--page 2] — Список мониторингов',
     '/events [--item id] [--limit 10] — Последние события',
     '/cancel — Отменить ожидающий выбор',
     '',
-    'Наблюдатели могут использовать /help /list /price /events; остальные команды требуют прав администратора.',
+    'Наблюдатели могут использовать /help /list /price /search /events; остальные команды требуют прав администратора.',
   ].join('\n'),
-  viewerDenied:
-    'Нет доступа: наблюдатели могут использовать только /help, /list, /price и /events.',
+  viewerDenied: 'Нет доступа: наблюдатели могут использовать только /help, /list, /price, /search и /events.',
   cancelDone: 'Ожидающий выбор отменён.',
   unexpected: 'Неожиданный результат.',
   unknownCommandReply: 'Неизвестная команда. Отправьте /help для справки.',
@@ -186,4 +186,10 @@ export const ru: BotMessages = {
     'Нет доступа. Попросите владельца бота добавить ваш ID платформы в список разрешённых.',
   authorizePrompt:
     'У вас ещё нет разрешения на использование "{bot}". Отправьте ссылку ниже владельцу бота; если вы владелец, войдите в веб-интерфейс и подтвердите (действует 30 минут):',
+  detailDiscountExpiration: 'Скидка действует до: {date}',
+  notificationDiscountExpiresAt: 'Скидка действует до: {time}',
+  searchUsage: 'Использование: /search <ключевое слово> [--limit 5]',
+  searchEmpty: 'Товар в магазине Steam по запросу "{query}" не найден.',
+  searchHeader: 'Результаты поиска Steam по запросу "{query}":',
+  searchLine: '{index}. {name} ({appid}) · {price}',
 }

@@ -11,14 +11,14 @@ export const nl: BotMessages = {
     '/resume <id|appid|naam> — Controles hervatten',
     '/check <id|appid|naam> — Nu controleren',
     '/price <id|appid|naam> — Huidige prijs tonen',
+    '/search <trefwoord> [--limit 5] — Doorzoek de Steam-winkel',
     '/list [--all] [--sale] [--paused] [--page 2] — Monitors tonen',
     '/events [--item id] [--limit 10] — Recente gebeurtenissen tonen',
     '/cancel — Openstaande selectie annuleren',
     '',
-    'Kijkers kunnen /help /list /price /events gebruiken; andere opdrachten vereisen beheerdersrechten.',
+    'Kijkers kunnen /help /list /price /search /events gebruiken; andere opdrachten vereisen beheerdersrechten.',
   ].join('\n'),
-  viewerDenied:
-    'Niet geautoriseerd: kijkers kunnen alleen /help, /list, /price en /events gebruiken.',
+  viewerDenied: 'Niet geautoriseerd: kijkers kunnen alleen /help, /list, /price, /search en /events gebruiken.',
   cancelDone: 'Openstaande selectie geannuleerd.',
   unexpected: 'Onverwacht resultaat.',
   unknownCommandReply: 'Onbekende opdracht. Stuur /help voor de hulp.',
@@ -186,4 +186,10 @@ export const nl: BotMessages = {
     'Niet geautoriseerd. Vraag de bot-eigenaar om je platform-ID aan de allowlist toe te voegen.',
   authorizePrompt:
     'Je hebt nog geen toestemming om "{bot}" te gebruiken. Stuur de onderstaande link naar de bot-eigenaar; ben je de eigenaar, log dan in op de webinterface en keur het goed (30 minuten geldig):',
+  detailDiscountExpiration: 'Aanbieding eindigt: {date}',
+  notificationDiscountExpiresAt: 'Aanbieding eindigt: {time}',
+  searchUsage: 'Gebruik: /search <trefwoord> [--limit 5]',
+  searchEmpty: 'Geen Steam-winkelitem gevonden voor "{query}".',
+  searchHeader: 'Steam-zoekresultaten voor "{query}":',
+  searchLine: '{index}. {name} ({appid}) · {price}',
 }

@@ -54,7 +54,8 @@ Authorization: Bearer <optional token>
   "data": {
     "discountPercent": 50,
     "priceInitialFormatted": "¥298.00",
-    "priceFinalFormatted": "¥149.00"
+    "priceFinalFormatted": "¥149.00",
+    "discountExpiresAt": 1793333600000
   },
   "createdAt": 1793330000000,
   "timestamp": "2026-10-30T05:00:00.000Z"

@@ -130,6 +130,7 @@ export function applyFetchResult(
         consecutiveUnavailable: Number(derived.patch.consecutiveUnavailable ?? 1),
         releaseStatus: monitor.release_status,
         discountPercent: 0,
+        discountExpiresAt: null,
       },
       Number(user.poll_interval_seconds),
       now,
@@ -186,6 +187,10 @@ export function applyFetchResult(
       consecutiveUnavailable: 0,
       releaseStatus: derived.patch.releaseStatus ?? monitor.release_status,
       discountPercent: Number(derived.patch.discountPercent ?? 0),
+      discountExpiresAt:
+        derived.patch.discountExpiresAt !== undefined
+          ? derived.patch.discountExpiresAt
+          : monitor.discount_expires_at,
     },
     Number(user.poll_interval_seconds),
     now,
@@ -209,6 +214,7 @@ export function applyFetchResult(
       priceInitialFormatted: app.price?.initialFormatted ?? null,
       priceFinalFormatted: app.price?.finalFormatted ?? null,
       discountPercent: app.price?.discountPercent ?? 0,
+      discountExpiresAt: app.price?.discountExpiresAt ?? null,
       isFree: app.isFree,
       priceUnavailable: withPriceState(app).priceState?.status === 'unavailable',
       releaseStatus: app.release.comingSoon ? 'coming_soon' : 'released',

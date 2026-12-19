@@ -48,6 +48,7 @@ export interface MonitorPatch {
   isFree?: boolean
   priceUnavailable?: boolean
   saleStartedAt?: number | null
+  discountExpiresAt?: number | null
   unavailableSince?: number | null
   delistedNotifiedAt?: number | null
   delistingWarningAt?: number | null
@@ -86,6 +87,7 @@ const PATCH_COLUMNS: Record<keyof MonitorPatch, string> = {
   isFree: 'is_free',
   priceUnavailable: 'price_unavailable',
   saleStartedAt: 'sale_started_at',
+  discountExpiresAt: 'discount_expires_at',
   unavailableSince: 'unavailable_since',
   delistedNotifiedAt: 'delisted_notified_at',
   delistingWarningAt: 'delisting_warning_at',
@@ -354,6 +356,7 @@ export function restoreMonitor(db: Db, input: RestoreMonitorInput): MonitorRow {
       price_initial_formatted = NULL,
       price_final_formatted = NULL,
       discount_percent = 0,
+      discount_expires_at = NULL,
       is_free = 0,
       sale_started_at = NULL,
       unavailable_since = NULL,
@@ -409,6 +412,7 @@ export function resetMonitorsForRegion(db: Db, userId: number, region: string, n
         price_initial_formatted = NULL,
         price_final_formatted = NULL,
         discount_percent = 0,
+        discount_expires_at = NULL,
         is_free = 0,
         sale_started_at = NULL,
         unavailable_since = NULL,

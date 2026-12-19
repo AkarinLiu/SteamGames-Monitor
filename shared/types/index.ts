@@ -29,6 +29,7 @@ export type ChannelType =
   | 'smtp'
   | 'gotify'
   | 'bark'
+  | 'rss'
 export type BotPlatform = 'feishu' | 'dingtalk' | 'wecom'
 export type BotAccessRole = 'admin' | 'viewer'
 export type FeishuBrand = 'feishu' | 'lark'
@@ -101,6 +102,7 @@ export interface Monitor {
   /** The app is listed but has no purchasable price (delisted, withdrawn, region-locked). */
   priceUnavailable: boolean
   saleStartedAt: number | null
+  discountExpiresAt: number | null
   unavailableSince: number | null
   delistedNotifiedAt: number | null
   delistingWarningAt: number | null
@@ -132,6 +134,7 @@ export interface Snapshot {
   priceInitialFormatted: string | null
   priceFinalFormatted: string | null
   discountPercent: number
+  discountExpiresAt: number | null
   isFree: boolean
   priceUnavailable: boolean
   releaseStatus: ReleaseStatus

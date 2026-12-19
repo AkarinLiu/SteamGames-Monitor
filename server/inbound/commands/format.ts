@@ -75,6 +75,13 @@ export function formatMonitorDetail(
   if (monitor.release_date_text) {
     lines.push(fmt(messages.detailReleaseDate, { date: monitor.release_date_text }))
   }
+  if (Number(monitor.discount_percent) > 0 && monitor.discount_expires_at) {
+    lines.push(
+      fmt(messages.detailDiscountExpiration, {
+        date: formatDateTime(Number(monitor.discount_expires_at), timezone),
+      }),
+    )
+  }
   lines.push(
     fmt(messages.detailMinDiscount, {
       discount: monitor.min_discount_percent ?? messages.followAccount,

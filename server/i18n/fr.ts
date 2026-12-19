@@ -11,14 +11,14 @@ export const fr: BotMessages = {
     '/resume <id|appid|nom> — Reprendre les vérifications',
     '/check <id|appid|nom> — Vérifier maintenant',
     '/price <id|appid|nom> — Afficher le prix actuel',
+    '/search <mot-clé> [--limit 5] — Rechercher dans la boutique Steam',
     '/list [--all] [--sale] [--paused] [--page 2] — Lister les suivis',
     '/events [--item id] [--limit 10] — Afficher les événements récents',
     '/cancel — Annuler une sélection en attente',
     '',
-    'Les observateurs peuvent utiliser /help /list /price /events ; les autres commandes nécessitent les droits d’administration.',
+    'Les observateurs peuvent utiliser /help /list /price /search /events ; les autres commandes nécessitent les droits d’administration.',
   ].join('\n'),
-  viewerDenied:
-    'Non autorisé : les observateurs peuvent uniquement utiliser /help, /list, /price et /events.',
+  viewerDenied: 'Non autorisé : les observateurs peuvent uniquement utiliser /help, /list, /price, /search et /events.',
   cancelDone: 'Sélection en attente annulée.',
   unexpected: 'Résultat inattendu.',
   unknownCommandReply: 'Commande inconnue. Envoyez /help pour l’aide.',
@@ -186,4 +186,10 @@ export const fr: BotMessages = {
     'Non autorisé. Demandez au propriétaire du bot d’ajouter votre ID de plateforme à la liste autorisée.',
   authorizePrompt:
     'Vous n’avez pas encore l’autorisation d’utiliser « {bot} ». Envoyez le lien ci-dessous au propriétaire du bot ; si vous êtes le propriétaire, connectez-vous à l’interface web et approuvez-le (valide 30 minutes) :',
+  detailDiscountExpiration: 'Fin de la promotion : {date}',
+  notificationDiscountExpiresAt: 'Fin de la promotion : {time}',
+  searchUsage: 'Utilisation : /search <mot-clé> [--limit 5]',
+  searchEmpty: 'Aucun article Steam trouvé pour « {query} ».',
+  searchHeader: 'Résultats Steam pour « {query} » :',
+  searchLine: '{index}. {name} ({appid}) · {price}',
 }

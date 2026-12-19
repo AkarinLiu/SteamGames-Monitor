@@ -266,6 +266,85 @@ describe('channel API', () => {
     })
   })
 
+  it('creates an rss channel and serves matching events as an XML feed', async () => {
+    const { user, cookie } = await loginAs('member', 'alice')
+    const created = await api('/channels', cookie, {
+      method: 'POST',
+      body: JSON.stringify({
+        type: 'rss',
+        name: '我的订阅',
+        eventTypes: ['sale_start'],
+      }),
+    })
+    expect(created.status).toBe(201)
+    const body = (await created.json()) as {
+      channel: { id: number; config: { feedPath: string; feedUrl: string } }
+    }
+    expect(body.channel.config.feedPath).toMatch(/^\/rss\/\d+\/.+\.xml$/)
+    expect(body.channel.config.feedUrl).toBe(
+      `http://localhost:8787${body.channel.config.feedPath}`,
+    )
+
+    const { createMonitor } = await import('../db/repo/monitors')
+    const { createEvent } = await import('../db/repo/events')
+    const monitor = createMonitor(db, {
+      userId: user.id,
+      appid: 555,
+      kind: 'game',
+      name: 'Feed Game',
+      storeUrl: 'https://store.steampowered.com/app/555/',
+      region: 'cn',
+      language: 'schinese',
+      nextCheckAt: Date.now(),
+    })
+    const saleEvent = createEvent(db, {
+      monitorId: monitor.id,
+      userId: user.id,
+      type: 'sale_start',
+      severity: 'info',
+      payload: {
+        name: 'Feed Game',
+        region: 'cn',
+        storeUrl: monitor.store_url,
+        discountPercent: 50,
+        discountExpiresAt: 1_800_000_000_000,
+      },
+      dedupeKey: 'rss-sale-start',
+      createdAt: Date.now(),
+    }).event
+    createEvent(db, {
+      monitorId: monitor.id,
+      userId: user.id,
+      type: 'check_error',
+      severity: 'warning',
+      payload: { name: 'Feed Game', region: 'cn', consecutiveFailures: 3, errorCode: 'http' },
+      dedupeKey: 'rss-check-error',
+      createdAt: Date.now() + 1,
+    })
+
+    const { enqueueEventDeliveries } = await import('../notify/dispatcher')
+    expect(enqueueEventDeliveries(db, saleEvent)).toBe(0)
+
+    const feed = await app.request(body.channel.config.feedPath)
+    expect(feed.status).toBe(200)
+    expect(feed.headers.get('content-type')).toContain('application/rss+xml')
+    const xml = await feed.text()
+    expect(xml).toContain('<rss version="2.0">')
+    expect(xml).toContain('Feed Game')
+    expect(xml).toContain('促销开始')
+    expect(xml).not.toContain('检查异常')
+
+    const wrongToken = await app.request(`/rss/${body.channel.id}/wrong.xml`)
+    expect(wrongToken.status).toBe(404)
+
+    const disabled = await api(`/channels/${body.channel.id}`, cookie, {
+      method: 'PATCH',
+      body: JSON.stringify({ enabled: false }),
+    })
+    expect(disabled.status).toBe(200)
+    expect((await app.request(body.channel.config.feedPath)).status).toBe(404)
+  })
+
   it('requires authentication', async () => {
     const response = await app.request('/api/channels')
     expect(response.status).toBe(401)

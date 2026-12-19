@@ -16,6 +16,7 @@ export interface CreateSnapshotInput {
   priceInitialFormatted?: string | null
   priceFinalFormatted?: string | null
   discountPercent?: number
+  discountExpiresAt?: number | null
   isFree?: boolean
   priceUnavailable?: boolean
   releaseStatus?: ReleaseStatus
@@ -31,9 +32,9 @@ export function createSnapshot(db: Db, input: CreateSnapshotInput): Snapshot {
       `INSERT INTO snapshots (
         monitor_id, user_id, checked_at, region, availability, currency,
         price_initial_raw, price_final_raw, price_initial_formatted, price_final_formatted,
-        discount_percent, is_free, price_unavailable, release_status, suppressed, error_code,
-        http_status, duration_ms
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        discount_percent, discount_expires_at, is_free, price_unavailable, release_status,
+        suppressed, error_code, http_status, duration_ms
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       input.monitorId,
@@ -47,6 +48,7 @@ export function createSnapshot(db: Db, input: CreateSnapshotInput): Snapshot {
       input.priceInitialFormatted ?? null,
       input.priceFinalFormatted ?? null,
       input.discountPercent ?? 0,
+      input.discountExpiresAt ?? null,
       input.isFree ? 1 : 0,
       input.priceUnavailable ? 1 : 0,
       input.releaseStatus ?? 'unknown',

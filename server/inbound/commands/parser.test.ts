@@ -50,4 +50,11 @@ describe('parseCommand', () => {
     const parsed = parse('/add “只狼”')
     expect(parsed.args).toEqual(['只狼'])
   })
+
+  it('解析 Steam 搜索指令与数量参数', () => {
+    const parsed = parse('/search "hollow knight" --limit 3')
+    expect(parsed.command).toBe('search')
+    expect(parsed.args).toEqual(['hollow knight'])
+    expect(numericFlag(parsed.flags, 'limit')).toBe(3)
+  })
 })

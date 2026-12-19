@@ -28,10 +28,10 @@ jobs:
       matrix:
         variant:
           - name: debian
-            base: node:24-bookworm-slim
+            base: node:26-bookworm-slim
             suffix: ''
           - name: alpine
-            base: node:24-alpine
+            base: node:26-alpine
             suffix: '-alpine'
     steps:
       - name: Checkout
@@ -116,7 +116,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build Alpine image
-        run: docker build --build-arg BASE_IMAGE=node:24-alpine -t steam-monitor:alpine .
+        run: docker build --build-arg BASE_IMAGE=node:26-alpine -t steam-monitor:alpine .
 
       - name: Run Alpine image and check health
         run: |

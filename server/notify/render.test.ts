@@ -126,6 +126,33 @@ describe('notification rendering locale', () => {
     expect(message.text).toContain('此前价格：¥ 37.00')
   })
 
+  it('includes the discount expiration time in sale notifications', () => {
+    const message = renderEventMessage(
+      {
+        ...event,
+        id: 12,
+        type: 'sale_start',
+        payload: {
+          name: 'Sale Game',
+          region: 'cn',
+          discountPercent: 50,
+          priceInitialFormatted: 'CNY 100.00',
+          priceFinalFormatted: 'CNY 50.00',
+          threshold: 20,
+          discountExpiresAt: Date.UTC(2027, 0, 1, 0, 0),
+        },
+      },
+      { ...monitor, name: 'Sale Game', region: 'cn' },
+      'UTC',
+      'zh-CN',
+    )
+    expect(message.text).toContain('优惠截止：')
+    expect(message.text).toContain('2027')
+    expect(message.webhook.data).toMatchObject({
+      discountExpiresAt: Date.UTC(2027, 0, 1, 0, 0),
+    })
+  })
+
   it('falls back to Chinese for unsupported locales', () => {
     const message = renderTestMessage('Webhook', 'UTC', 'not-a-locale')
     expect(message.title).toBe('【测试通知】Steam 监控')

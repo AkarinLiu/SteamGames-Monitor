@@ -7,6 +7,8 @@ export interface NormalizedPrice {
   discountPercent: number
   initialFormatted: string
   finalFormatted: string
+  /** Epoch milliseconds when the current discount ends, if Steam provides it. */
+  discountExpiresAt: number | null
 }
 
 export interface NormalizedRelease {

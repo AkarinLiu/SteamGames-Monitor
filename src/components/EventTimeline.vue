@@ -52,7 +52,7 @@ function label(type: EventType): string {
         <span class="timeline-time">{{ formatDateTime(event.createdAt, timezone) }}</span>
       </div>
       <p class="small muted" style="margin: 4px 0 0">
-        {{ eventSummary(event.type, event.payload) }}
+        {{ eventSummary(event.type, event.payload, timezone) }}
       </p>
       <a
         v-if="event.type === 'delisting_warning' && newsUrlOf(event.payload)"

@@ -11,14 +11,14 @@ export const ja: BotMessages = {
     '/resume <id|appid|名前> — チェックを再開',
     '/check <id|appid|名前> — 今すぐチェック',
     '/price <id|appid|名前> — 現在の価格を表示',
+    '/search <キーワード> [--limit 5] — Steam ストアを検索',
     '/list [--all] [--sale] [--paused] [--page 2] — 監視一覧を表示',
     '/events [--item id] [--limit 10] — 最近のイベントを表示',
     '/cancel — 選択待ちをキャンセル',
     '',
-    '閲覧者は /help /list /price /events を使用できます。その他のコマンドには管理者権限が必要です。',
+    '閲覧者は /help /list /price /search /events を使用できます。その他のコマンドには管理者権限が必要です。',
   ].join('\n'),
-  viewerDenied:
-    '権限がありません: 閲覧者は /help、/list、/price、/events のみ使用できます。',
+  viewerDenied: '権限がありません: 閲覧者は /help、/list、/price、/search、/events のみ使用できます。',
   cancelDone: '選択待ちをキャンセルしました。',
   unexpected: '予期しない結果です。',
   unknownCommandReply: '不明なコマンドです。/help を送信して使い方を確認してください。',
@@ -182,4 +182,10 @@ export const ja: BotMessages = {
     '権限がありません。ボット所有者にプラットフォーム ID を許可リストへ追加してもらってください。',
   authorizePrompt:
     '「{bot}」を使用する権限がまだありません。以下のリンクをボット所有者に送信してください。所有者の場合はブラウザでサインインして承認してください（30 分間有効）：',
+  detailDiscountExpiration: 'セール終了：{date}',
+  notificationDiscountExpiresAt: 'セール終了：{time}',
+  searchUsage: '使い方：/search <キーワード> [--limit 5]',
+  searchEmpty: '「{query}」に一致する Steam ストアのアイテムが見つかりません。',
+  searchHeader: 'Steam 検索結果「{query}」：',
+  searchLine: '{index}. {name}（{appid}）· {price}',
 }

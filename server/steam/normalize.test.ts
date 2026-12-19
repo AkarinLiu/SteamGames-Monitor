@@ -34,8 +34,77 @@ describe('normalizeAppDetails price state', () => {
         discountPercent: 0,
         initialFormatted: 'CNY 37.00',
         finalFormatted: 'CNY 37.00',
+        discountExpiresAt: null,
       },
     })
+  })
+
+  it('converts a discount expiration timestamp from seconds to milliseconds', () => {
+    const app = normalizeAppDetails(
+      929140,
+      details({
+        price_overview: {
+          currency: 'CNY',
+          initial: 3700,
+          final: 1850,
+          discount_percent: 50,
+          discount_expiration: 1_800_000_000,
+        },
+      }),
+    )
+    expect(app?.price?.discountExpiresAt).toBe(1_800_000_000_000)
+    expect(app?.priceState).toMatchObject({
+      status: 'priced',
+      price: { discountExpiresAt: 1_800_000_000_000 },
+    })
+  })
+
+  it('accepts millisecond timestamps and package-group fallbacks', () => {
+    const ms = normalizeAppDetails(
+      1,
+      details({
+        price_overview: {
+          currency: 'CNY',
+          initial: 100,
+          final: 50,
+          discount_percent: 50,
+          discount_expiration: 1_800_000_000_500,
+        },
+      }),
+    )
+    expect(ms?.price?.discountExpiresAt).toBe(1_800_000_000_500)
+
+    const fromPackage = normalizeAppDetails(
+      1,
+      details({
+        price_overview: {
+          currency: 'CNY',
+          initial: 100,
+          final: 50,
+          discount_percent: 50,
+        },
+        package_groups: [
+          { subs: [{ discount_expiration: '2027-01-01T00:00:00Z' }] },
+        ],
+      }),
+    )
+    expect(fromPackage?.price?.discountExpiresAt).toBe(Date.parse('2027-01-01T00:00:00Z'))
+  })
+
+  it('ignores a discount expiration when the item is not discounted', () => {
+    const app = normalizeAppDetails(
+      1,
+      details({
+        price_overview: {
+          currency: 'CNY',
+          initial: 3700,
+          final: 3700,
+          discount_percent: 0,
+          discount_expiration: 1_800_000_000,
+        },
+      }),
+    )
+    expect(app?.price?.discountExpiresAt).toBeNull()
   })
 
   it('treats a delisted app without packages as no longer sold', () => {
@@ -88,7 +157,7 @@ describe('withPriceState', () => {
   }
 
   it('leaves an app that already has a price state alone', () => {
-    const priced = { ...base, price: { currency: 'CNY', initialRaw: 1, finalRaw: 1, discountPercent: 0, initialFormatted: 'CNY 0.01', finalFormatted: 'CNY 0.01' } }
+    const priced = { ...base, price: { currency: 'CNY', initialRaw: 1, finalRaw: 1, discountPercent: 0, initialFormatted: 'CNY 0.01', finalFormatted: 'CNY 0.01', discountExpiresAt: null } }
     const app = withPriceState(priced)
     expect(app.priceState?.status).toBe('priced')
   })

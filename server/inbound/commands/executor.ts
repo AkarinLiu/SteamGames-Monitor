@@ -17,6 +17,8 @@ import {
 } from '../../monitor/addMonitor'
 import type { CheckOutcome, CheckOptions } from '../../monitor/checkMonitor'
 import type { SteamRateLimiter } from '../../monitor/rateLimiter'
+import { SteamRequestError } from '../../steam/client'
+import { searchStore } from '../../steam/storesearch'
 import { botMessages, formatBotMessage as fmt, type BotMessages } from '../../i18n'
 import { numericFlag, parseCommand, stringFlag, type ParsedCommand } from './parser'
 import { resolveMonitorTarget } from './resolveTarget'
@@ -52,6 +54,22 @@ function fail(
   result: CommandExecutionResult['result'] = 'error',
 ): CommandExecutionResult {
   return { ok: false, result, lines }
+}
+
+function describeSteamFailure(error: unknown, messages: BotMessages): string {
+  if (error instanceof SteamRequestError) {
+    switch (error.code) {
+      case 'network':
+        return messages.steamNetwork
+      case 'timeout':
+        return messages.steamTimeout
+      case 'rate_limited':
+        return messages.steamRateLimited
+      default:
+        return fmt(messages.steamError, { code: error.code })
+    }
+  }
+  return messages.unknownError
 }
 
 function describeAddError(
@@ -241,7 +259,7 @@ async function executeParsed(
   parsed: ParsedCommand,
   messages: BotMessages,
 ): Promise<CommandExecutionResult> {
-  const readOnly = new Set(['help', 'list', 'price', 'events'])
+  const readOnly = new Set(['help', 'list', 'price', 'search', 'events'])
   if (actor.role === 'viewer' && !readOnly.has(parsed.command)) {
     return fail([messages.viewerDenied], 'denied')
   }
@@ -380,6 +398,32 @@ async function executeParsed(
       const target = resolveOne(services, user, parsed, messages, 'price')
       if ('result' in target) return target.result
       return ok([formatMonitorDetail(target.monitor, user.timezone, messages)])
+    }
+    case 'search': {
+      const query = parsed.args.join(' ').trim()
+      if (!query) return fail([messages.searchUsage])
+      if (!user.region || !user.language) return fail([messages.onboardingRequired])
+      const limit = Math.min(Math.max(1, numericFlag(parsed.flags, 'limit') ?? 5), 10)
+      try {
+        const results = await searchStore(query, user.region, user.language, {
+          limiter: services.limiter,
+          limit,
+        })
+        if (results.length === 0) return ok([fmt(messages.searchEmpty, { query })])
+        return ok([
+          fmt(messages.searchHeader, { query }),
+          ...results.map((item, index) =>
+            fmt(messages.searchLine, {
+              index: index + 1,
+              name: item.name,
+              appid: item.appid,
+              price: item.priceText ?? messages.priceNone,
+            }),
+          ),
+        ])
+      } catch (error) {
+        return fail([describeSteamFailure(error, messages)])
+      }
     }
     case 'events': {
       const limit = Math.min(Math.max(1, numericFlag(parsed.flags, 'limit') ?? 10), 20)

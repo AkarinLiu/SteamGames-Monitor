@@ -43,6 +43,8 @@ export interface BarkChannelConfig {
   group?: string
 }
 
+export type RssChannelConfig = Record<string, never>
+
 export type ChannelConfig =
   | WecomChannelConfig
   | FeishuChannelConfig
@@ -51,6 +53,7 @@ export type ChannelConfig =
   | SmtpChannelConfig
   | GotifyChannelConfig
   | BarkChannelConfig
+  | RssChannelConfig
 
 export interface SendResult {
   ok: boolean

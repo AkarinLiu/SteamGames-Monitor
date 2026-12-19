@@ -89,6 +89,7 @@ export interface MonitorRow {
   is_free: number
   price_unavailable: number
   sale_started_at: number | null
+  discount_expires_at: number | null
   unavailable_since: number | null
   delisted_notified_at: number | null
   delisting_warning_at: number | null
@@ -115,6 +116,7 @@ export interface SnapshotRow {
   price_initial_formatted: string | null
   price_final_formatted: string | null
   discount_percent: number
+  discount_expires_at: number | null
   is_free: number
   price_unavailable: number
   release_status: string
@@ -288,6 +290,7 @@ export function toMonitor(row: MonitorRow): Monitor {
     isFree: row.is_free === 1,
     priceUnavailable: row.price_unavailable === 1,
     saleStartedAt: row.sale_started_at,
+    discountExpiresAt: row.discount_expires_at,
     unavailableSince: row.unavailable_since,
     delistedNotifiedAt: row.delisted_notified_at,
     delistingWarningAt: row.delisting_warning_at,
@@ -316,6 +319,7 @@ export function toSnapshot(row: SnapshotRow): Snapshot {
     priceInitialFormatted: row.price_initial_formatted,
     priceFinalFormatted: row.price_final_formatted,
     discountPercent: Number(row.discount_percent),
+    discountExpiresAt: row.discount_expires_at,
     isFree: row.is_free === 1,
     priceUnavailable: row.price_unavailable === 1,
     releaseStatus: row.release_status as ReleaseStatus,

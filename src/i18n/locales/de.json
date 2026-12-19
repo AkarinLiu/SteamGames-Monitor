@@ -877,5 +877,17 @@
   "Stream 模式由服务端主动连接钉钉，无需公网回调地址；钉钉后台需将机器人消息接收模式设为 Stream 并发布应用。 App Key、App Secret 与 Robot Code 同时填写后，机器人还可以推送事件通知。": "Im Stream-Modus verbindet sich der Server aktiv mit DingTalk; eine öffentliche Callback-URL ist nicht erforderlich. In der DingTalk-Konsole muss der Nachrichtenempfangsmodus des Bots auf Stream gesetzt und die App veröffentlicht werden. Wenn App Key, App Secret und Robot Code alle angegeben sind, kann der Bot zusätzlich Ereignisbenachrichtigungen senden.",
   "Stream 长连接": "Stream-Langverbindung",
   "Stream 长连接（推荐）": "Stream-Langverbindung (empfohlen)",
-  "WebHook 地址": "WebHook-URL"
+  "WebHook 地址": "WebHook-URL",
+  "/search <关键词> [--limit 5]": "/search <Stichwort> [--limit 5]",
+  "保存渠道后会生成 RSS 订阅地址，可在编辑渠道时复制。": "Nach dem Speichern des Kanals wird eine RSS-Feed-URL erstellt; zum Kopieren den Kanal bearbeiten.",
+  "截止 {date}": "Endet {date}",
+  "配置群机器人、自定义 WebHook、Gotify / Bark 推送、SMTP 邮件或 RSS 订阅，状态变化会自动推送。": "Konfiguriere einen Gruppen-Bot, benutzerdefiniertes WebHook, Gotify-/Bark-Push, SMTP-E-Mail oder RSS-Feed; Statusänderungen werden automatisch übermittelt.",
+  "搜索 Steam 商店": "Steam-Shop durchsuchen",
+  "通过企业微信、飞书、钉钉群机器人、自定义 WebHook、Gotify / Bark 推送、SMTP 邮件或 RSS 订阅接收状态变化通知。": "Erhalte Statusänderungen per WeCom-, Feishu- und DingTalk-Gruppenbot, benutzerdefiniertem WebHook, Gotify-/Bark-Push, SMTP-E-Mail oder RSS-Feed.",
+  "优惠截止": "Angebotsende",
+  "优惠截止：{date}": "Angebotsende: {date}",
+  "在任意 RSS 阅读器中订阅此地址，事件会按所选类型更新。": "Abonniere diese Adresse in einem beliebigen RSS-Reader; Ereignisse werden nach den ausgewählten Typen aktualisiert.",
+  "RSS 订阅": "RSS-Feed",
+  "RSS 订阅地址": "RSS-Feed-URL",
+  "Steam 未返回优惠截止时间时，sale_end 依赖下一次检查发现折扣归零；返回截止时间时会在截止后尽快复查。": "Wenn Steam kein Angebotsende liefert, hängt sale_end von der nächsten Prüfung ab, die den Rabatt als beendet erkennt; wird ein Ende geliefert, prüft der Monitor kurz danach erneut."
 }

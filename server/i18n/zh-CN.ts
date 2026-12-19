@@ -9,13 +9,14 @@ export const zhCN = {
     '/resume <id|appid|名称> — 恢复检查',
     '/check <id|appid|名称> — 立即检查',
     '/price <id|appid|名称> — 查看当前价格',
+    '/search <关键词> [--limit 5] — 搜索 Steam 商店',
     '/list [--all] [--sale] [--paused] [--page 2] — 查看监控列表',
     '/events [--item id] [--limit 10] — 查看最近事件',
     '/cancel — 取消待选择操作',
     '',
-    '查看者可使用 /help /list /price /events，其余指令需要管理权限。',
+    '查看者可使用 /help /list /price /search /events，其余指令需要管理权限。',
   ].join('\n'),
-  viewerDenied: '未授权：查看者只能使用 /help、/list、/price、/events。',
+  viewerDenied: '未授权：查看者只能使用 /help、/list、/price、/search、/events。',
   cancelDone: '已取消待选择操作。',
   unexpected: '未预期的结果。',
   unknownCommandReply: '未知指令，发送 /help 查看用法。',
@@ -164,6 +165,12 @@ export const zhCN = {
   unauthorized: '未授权，请联系机器人所有者将你的平台 ID 加入允许名单。',
   authorizePrompt:
     '你还没有使用「{bot}」的权限。请将以下链接发送给机器人所有者；如果你是所有者，可直接在浏览器登录并批准（30 分钟内有效）：',
+  detailDiscountExpiration: '优惠截止：{date}',
+  notificationDiscountExpiresAt: '优惠截止：{time}',
+  searchUsage: '用法：/search <关键词> [--limit 5]',
+  searchEmpty: '未找到与「{query}」匹配的 Steam 商店条目。',
+  searchHeader: 'Steam 搜索结果「{query}」：',
+  searchLine: '{index}. {name}（{appid}）· {price}',
 } as const
 
 export type BotMessages = { [K in keyof typeof zhCN]: string }

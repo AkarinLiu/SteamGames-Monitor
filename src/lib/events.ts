@@ -1,5 +1,6 @@
 import { t, tf } from '@/i18n'
 import type { EventPayload, EventType } from '@shared/types'
+import { formatDateTime } from '@/lib/format'
 
 export function payloadString(value: unknown): string | null {
   if (typeof value === 'string' && value.trim()) return value
@@ -7,7 +8,17 @@ export function payloadString(value: unknown): string | null {
   return null
 }
 
-export function eventSummary(type: EventType, payload: EventPayload): string {
+function discountExpirationSuffix(payload: EventPayload, timezone: string): string {
+  const expiresAt = payload.discountExpiresAt
+  if (typeof expiresAt !== 'number' || !Number.isFinite(expiresAt) || expiresAt <= 0) return ''
+  return ` · ${tf('优惠截止：{date}', { date: formatDateTime(expiresAt, timezone) })}`
+}
+
+export function eventSummary(
+  type: EventType,
+  payload: EventPayload,
+  timezone = 'UTC',
+): string {
   switch (type) {
     case 'release': {
       const date = payloadString(payload.releaseDateText)
@@ -23,7 +34,7 @@ export function eventSummary(type: EventType, payload: EventPayload): string {
     }
     case 'sale_start': {
       const price = payloadString(payload.priceFinalFormatted)
-      return price
+      const base = price
         ? tf("折扣 {discount}%，现价 {price}", {
             discount: payloadString(payload.discountPercent) ?? '?',
             price,
@@ -31,10 +42,11 @@ export function eventSummary(type: EventType, payload: EventPayload): string {
         : tf("折扣 {discount}%", {
             discount: payloadString(payload.discountPercent) ?? '?',
           })
+      return `${base}${discountExpirationSuffix(payload, timezone)}`
     }
     case 'sale_change': {
       const price = payloadString(payload.priceFinalFormatted)
-      return price
+      const base = price
         ? tf("折扣 {old}% → {new}%，现价 {price}", {
             old: payloadString(payload.oldDiscountPercent) ?? '?',
             new: payloadString(payload.discountPercent) ?? '?',
@@ -44,6 +56,7 @@ export function eventSummary(type: EventType, payload: EventPayload): string {
             old: payloadString(payload.oldDiscountPercent) ?? '?',
             new: payloadString(payload.discountPercent) ?? '?',
           })
+      return `${base}${discountExpirationSuffix(payload, timezone)}`
     }
     case 'sale_end': {
       const price = payloadString(payload.priceInitialFormatted)
@@ -72,8 +85,10 @@ export function eventSummary(type: EventType, payload: EventPayload): string {
       return tf("连续 {count} 次检查确认无法购买", {
         count: payloadString(payload.consecutiveUnavailable) ?? '2',
       })
-    case 'restored':
-      return payload.firstAvailable === true ? t('首次确认可购买') : t('已恢复可购买')
+    case 'restored': {
+      const base = payload.firstAvailable === true ? t('首次确认可购买') : t('已恢复可购买')
+      return `${base}${discountExpirationSuffix(payload, timezone)}`
+    }
     case 'check_error':
       return tf("连续失败 {count} 次（{code}）", {
         count: payloadString(payload.consecutiveFailures) ?? '?',

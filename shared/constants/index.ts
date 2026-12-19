@@ -8,7 +8,7 @@ import type {
 } from '../types'
 
 export const APP_NAME = 'Steam 销售监控'
-export const API_VERSION = '1.2.0'
+export const API_VERSION = '1.3.0'
 
 export interface Option<T extends string = string> {
   value: T
@@ -323,6 +323,7 @@ export const CHANNEL_TYPE_OPTIONS: Option<ChannelType>[] = [
   { value: 'smtp', label: 'SMTP 邮件' },
   { value: 'gotify', label: 'Gotify 推送' },
   { value: 'bark', label: 'Bark 推送' },
+  { value: 'rss', label: 'RSS 订阅' },
 ]
 
 export const BOT_PLATFORM_OPTIONS: Option<BotPlatform>[] = [

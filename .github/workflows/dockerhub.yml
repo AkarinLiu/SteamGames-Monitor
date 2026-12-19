@@ -32,10 +32,10 @@ jobs:
       matrix:
         variant:
           - name: debian
-            base: node:24-bookworm-slim
+            base: node:26-bookworm-slim
             suffix: ''
           - name: alpine
-            base: node:24-alpine
+            base: node:26-alpine
             suffix: '-alpine'
     steps:
       - name: Checkout

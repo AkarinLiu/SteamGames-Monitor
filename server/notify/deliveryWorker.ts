@@ -270,6 +270,13 @@ export function sendByChannel(
       return sendGotify(config as GotifyChannelConfig, message)
     case 'bark':
       return sendBark(config as BarkChannelConfig, message)
+    case 'rss':
+      return Promise.resolve({
+        ok: false,
+        httpStatus: null,
+        error: 'RSS 渠道无需主动推送',
+        permanent: true,
+      })
     default:
       return Promise.resolve({
         ok: false,

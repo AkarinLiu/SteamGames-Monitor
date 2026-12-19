@@ -33,6 +33,7 @@ import { renderTestMessage } from '../../notify/render'
 import { sendByChannel } from '../../notify/deliveryWorker'
 import { assertSafeOutboundUrl } from '../../notify/urlGuard'
 import { cancelPendingForChannel } from '../../db/repo/deliveries'
+import { rssFeedPath, rssFeedUrl } from '../../rss/feed'
 import type { ChannelConfig } from '../../notify/types'
 
 function parseConfig(type: ChannelType, input: unknown): Record<string, unknown> {
@@ -51,13 +52,15 @@ function parseConfig(type: ChannelType, input: unknown): Record<string, unknown>
       return parseWith(CHANNEL_CONFIG_SCHEMAS.gotify, input)
     case 'bark':
       return parseWith(CHANNEL_CONFIG_SCHEMAS.bark, input)
+    case 'rss':
+      return parseWith(CHANNEL_CONFIG_SCHEMAS.rss, input ?? {})
     default:
       throw conflict(`不支持的通知渠道类型：${String(type)}`)
   }
 }
 
 function assertChannelTargetAllowed(type: ChannelType, config: Record<string, unknown>): void {
-  if (type === 'smtp') return
+  if (type === 'smtp' || type === 'rss') return
   const target =
     type === 'gotify' || type === 'bark' ? config.serverUrl : config.webhookUrl
   if (typeof target === 'string') assertSafeOutboundUrl(target)
@@ -130,6 +133,15 @@ function configSummary(type: ChannelType, config: ChannelConfig): Record<string,
 
 function toChannelView(row: ChannelRow): Record<string, unknown> {
   const channel = toChannel(row)
+  if (row.type === 'rss') {
+    return {
+      ...channel,
+      config: {
+        feedPath: rssFeedPath(row),
+        feedUrl: rssFeedUrl(row),
+      },
+    }
+  }
   try {
     const config = decryptChannelConfig(row)
     return { ...channel, config: configSummary(row.type as ChannelType, config) }
@@ -148,6 +160,10 @@ function mergeConfig(
   replaceSecret: boolean,
 ): Record<string, unknown> {
   const merged: Record<string, unknown> = { ...existing }
+
+  if (type === 'rss') {
+    return merged
+  }
 
   if (type === 'gotify') {
     for (const key of ['serverUrl', 'priority']) {
@@ -283,6 +299,10 @@ export function channelRoutes(runtime: Runtime): Hono<AppBindings> {
     const id = parseIdParam(c)
     const row = findChannel(db, user.id, id)
     if (!row) throw notFound('通知渠道不存在')
+    if (row.type === 'rss') {
+      updateChannelTestResult(db, id, true, null)
+      return c.json({ ok: true, httpStatus: null, error: null, latencyMs: 0 })
+    }
     const startedAt = Date.now()
     let result: { ok: boolean; httpStatus: number | null; error?: string }
     try {

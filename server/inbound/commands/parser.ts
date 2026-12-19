@@ -22,6 +22,7 @@ const SUPPORTED = new Set([
   'resume',
   'check',
   'price',
+  'search',
   'list',
   'events',
   'cancel',

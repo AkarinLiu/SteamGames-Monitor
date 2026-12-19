@@ -13,6 +13,7 @@ import type { Runtime } from './runtime'
 import { csrfGuard, setupGate } from './api/middleware/guards'
 import { createApiRouter } from './api/router'
 import { webhookRoutes } from './api/routes/webhooks'
+import { rssRoutes } from './api/routes/rss'
 import { isSetupCompleted } from './db/repo/settings'
 import { env } from './env'
 
@@ -25,6 +26,7 @@ function safeLogPath(pathname: string): string {
     .replace(/^\/api\/bots\/wecom\/qr\/[^/]+/, '/api/bots/wecom/qr/[redacted]')
     .replace(/^\/api\/bots\/feishu\/qr\/[^/]+/, '/api/bots/feishu/qr/[redacted]')
     .replace(/^\/api\/bots\/dingtalk\/qr\/[^/]+/, '/api/bots/dingtalk/qr/[redacted]')
+    .replace(/^\/rss\/\d+\/[^/]+/, '/rss/[redacted]')
 }
 
 export function createApp(runtime: Runtime): Hono<AppBindings> {
@@ -122,6 +124,7 @@ export function createApp(runtime: Runtime): Hono<AppBindings> {
     }),
   )
   app.route('/webhooks', webhookRoutes(runtime))
+  app.route('/rss', rssRoutes(runtime))
   app.use('/api/*', csrfGuard())
   app.use('/api/*', setupGate(runtime.db))
   app.route('/api', createApiRouter(runtime))
@@ -136,6 +139,7 @@ export function createApp(runtime: Runtime): Hono<AppBindings> {
         rewriteRequestPath: (requestPath) =>
           requestPath.startsWith('/api/') ||
           requestPath.startsWith('/webhooks/') ||
+          requestPath.startsWith('/rss/') ||
           requestPath === '/health'
             ? requestPath
             : '/index.html',
@@ -144,6 +148,9 @@ export function createApp(runtime: Runtime): Hono<AppBindings> {
   }
 
   app.notFound((c) => {
+    if (c.req.path.startsWith('/rss/')) {
+      return c.text('Not Found', 404)
+    }
     if (c.req.path.startsWith('/api/') || c.req.path.startsWith('/webhooks/')) {
       return c.json(
         {

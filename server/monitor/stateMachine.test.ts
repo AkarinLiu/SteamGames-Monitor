@@ -28,6 +28,7 @@ function state(overrides: Partial<MonitorState> = {}): MonitorState {
     isFree: false,
     priceUnavailable: false,
     saleStartedAt: null,
+    discountExpiresAt: null,
     unavailableSince: null,
     delistedNotifiedAt: null,
     delistingWarningAt: null,
@@ -50,6 +51,7 @@ function app(overrides: Partial<NormalizedApp> = {}): NormalizedApp {
       discountPercent: 0,
       initialFormatted: 'CNY 298.00',
       finalFormatted: '¥ 298.00',
+      discountExpiresAt: null,
     },
     dlcIds: [],
     fullgame: null,
@@ -59,7 +61,11 @@ function app(overrides: Partial<NormalizedApp> = {}): NormalizedApp {
   }
 }
 
-function discountApp(percent: number, finalRaw = 29800 - Math.round((29800 * percent) / 100)) {
+function discountApp(
+  percent: number,
+  finalRaw = 29800 - Math.round((29800 * percent) / 100),
+  discountExpiresAt: number | null = null,
+) {
   return app({
     price: {
       currency: 'CNY',
@@ -68,6 +74,7 @@ function discountApp(percent: number, finalRaw = 29800 - Math.round((29800 * per
       discountPercent: percent,
       initialFormatted: 'CNY 298.00',
       finalFormatted: `¥ ${(finalRaw / 100).toFixed(2)}`,
+      discountExpiresAt,
     },
   })
 }
@@ -228,6 +235,56 @@ describe('deriveMonitorUpdate', () => {
     expect(result.events.map((e) => e.type)).toEqual(['sale_change'])
   })
 
+  it('tracks the discount expiration and includes it in sale events', () => {
+    const expiresAt = NOW + 86_400_000
+    const started = deriveMonitorUpdate({
+      monitorId: 1,
+      now: NOW,
+      threshold: 20,
+      prev: state(),
+      next: discountApp(30, undefined, expiresAt),
+      unavailableConfirmed: false,
+    })
+    expect(started.patch.discountExpiresAt).toBe(expiresAt)
+    expect(started.events[0]?.payload.discountExpiresAt).toBe(expiresAt)
+
+    const changed = deriveMonitorUpdate({
+      monitorId: 1,
+      now: NOW + 1000,
+      threshold: 20,
+      prev: state({
+        discountPercent: 30,
+        priceFinalRaw: 20860,
+        saleStartedAt: NOW,
+        discountExpiresAt: expiresAt,
+      }),
+      next: discountApp(40, undefined, expiresAt + 3600_000),
+      unavailableConfirmed: false,
+    })
+    expect(changed.events.map((e) => e.type)).toEqual(['sale_change'])
+    expect(changed.events[0]?.payload.discountExpiresAt).toBe(expiresAt + 3600_000)
+    expect(changed.patch.discountExpiresAt).toBe(expiresAt + 3600_000)
+  })
+
+  it('clears the discount expiration when the sale ends', () => {
+    const result = deriveMonitorUpdate({
+      monitorId: 1,
+      now: NOW + 1000,
+      threshold: 20,
+      prev: state({
+        discountPercent: 30,
+        priceFinalRaw: 20860,
+        saleStartedAt: NOW,
+        discountExpiresAt: NOW + 60_000,
+      }),
+      next: app(),
+      unavailableConfirmed: false,
+    })
+    expect(result.events.map((e) => e.type)).toEqual(['sale_end'])
+    expect(result.events[0]?.payload.previousDiscountExpiresAt).toBe(NOW + 60_000)
+    expect(result.patch.discountExpiresAt).toBeNull()
+  })
+
   it('emits sale_end only for a tracked qualifying sale', () => {
     const result = deriveMonitorUpdate({
       monitorId: 1,
@@ -262,6 +319,7 @@ describe('deriveMonitorUpdate', () => {
         discountPercent: 0,
         initialFormatted: 'CNY 268.00',
         finalFormatted: '¥ 268.00',
+        discountExpiresAt: null,
       },
     })
     const result = deriveMonitorUpdate({
@@ -394,6 +452,7 @@ describe('deriveMonitorUpdate', () => {
           discountPercent: 0,
           initialFormatted: 'CNY 45.00',
           finalFormatted: '¥ 45.00',
+          discountExpiresAt: null,
         },
       }),
       unavailableConfirmed: false,
@@ -589,6 +648,17 @@ describe('computeNextCheckAt', () => {
     expect(
       computeNextCheckAt({ ...base, discountPercent: 30 }, 3600, NOW, () => 0.5) - NOW,
     ).toBe(SALE_INTERVAL_MS)
+  })
+
+  it('rechecks shortly after a known discount expiration', () => {
+    const expiresAt = NOW + 5 * 60_000
+    const next = computeNextCheckAt(
+      { ...base, discountPercent: 30, discountExpiresAt: expiresAt },
+      3600,
+      NOW,
+      () => 0.5,
+    )
+    expect(next).toBe(expiresAt + 60_000)
   })
 
   it('keeps news interval at six hours', () => {
