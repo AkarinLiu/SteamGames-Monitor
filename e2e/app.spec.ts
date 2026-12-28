@@ -181,10 +181,16 @@ test.describe.serial('Steam 销售监控端到端', () => {
     await setMockApp(request, { comingSoon: false, releaseDate: '2026 年 10 月 29 日' })
     await checkNow(request, monitorId)
 
-    await setMockApp(request, { discountPercent: 60, final: 3960 })
+    const discountExpiresAt = Math.floor(Date.now() / 1000) * 1000 + 3_600_000
+    await setMockApp(request, { discountPercent: 60, final: 3960, discountExpiresAt })
     await checkNow(request, monitorId)
+    const saleDetail = await request.get(`/api/monitors/${monitorId}`)
+    const saleBody = (await saleDetail.json()) as {
+      monitor: { discountExpiresAt: number | null }
+    }
+    expect(saleBody.monitor.discountExpiresAt).toBe(discountExpiresAt)
 
-    await setMockApp(request, { discountPercent: 0, final: 9900 })
+    await setMockApp(request, { discountPercent: 0, final: 9900, discountExpiresAt: null })
     await checkNow(request, monitorId)
 
     await setMockApp(request, { available: false })

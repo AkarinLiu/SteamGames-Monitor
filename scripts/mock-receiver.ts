@@ -37,6 +37,7 @@ interface SteamAppState {
   initial: number
   final: number
   discountPercent: number
+  discountExpiresAt: number | null
   dlc: number[]
   news: SteamNewsState[]
 }
@@ -75,6 +76,7 @@ function defaultApp(appid: number): SteamAppState {
     initial: 9900,
     final: 9900,
     discountPercent: 0,
+    discountExpiresAt: null,
     dlc: [],
     news: [],
   }
@@ -376,6 +378,42 @@ function steamNewsResponse(url: URL): unknown {
   }
 }
 
+function steamStorePageResponse(appid: number): string {
+  const state = appState(appid)
+  const endDateSeconds = state.discountExpiresAt ? Math.floor(state.discountExpiresAt / 1000) : null
+  const props = {
+    rgPayloads: [
+      {
+        rgStoreItems: [
+          {
+            id: state.appid,
+            appid: state.appid,
+            best_purchase_option: {
+              active_discounts:
+                state.discountPercent > 0 && endDateSeconds
+                  ? [
+                      {
+                        discount_amount: String(Math.max(0, state.initial - state.final)),
+                        discount_description: '#discount_desc_preset_special',
+                        discount_end_date: endDateSeconds,
+                        master_sub_appid: null,
+                      },
+                    ]
+                  : [],
+            },
+          },
+        ],
+      },
+    ],
+  }
+  const encoded = JSON.stringify(props)
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+  return `<!DOCTYPE html><html><body><div data-featuretarget="apppage-store-browse-cache" data-props="${encoded}"></div></body></html>`
+}
+
 async function handleControl(
   req: IncomingMessage,
   res: ServerResponse,
@@ -466,6 +504,17 @@ async function handler(req: IncomingMessage, res: ServerResponse): Promise<void>
   if (req.method === 'GET' && url.pathname === '/steam-store/api/storesearch') {
     record({ kind: 'steam', method: 'GET', path: url.pathname, query: queryRecord(url), headers, body: null })
     sendJson(res, 200, steamSearchResponse(url))
+    return
+  }
+  const storePageMatch = /^\/steam-store\/app\/(\d+)\/?$/.exec(url.pathname)
+  if (req.method === 'GET' && storePageMatch) {
+    record({ kind: 'steam', method: 'GET', path: url.pathname, query: queryRecord(url), headers, body: null })
+    const html = steamStorePageResponse(Number(storePageMatch[1]))
+    res.writeHead(200, {
+      'content-type': 'text/html; charset=utf-8',
+      'content-length': Buffer.byteLength(html),
+    })
+    res.end(html)
     return
   }
   if (req.method === 'GET' && url.pathname.startsWith('/steam-api/ISteamNews/')) {

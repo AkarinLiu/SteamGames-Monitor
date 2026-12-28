@@ -47,12 +47,14 @@ export interface SteamFetchOptions {
   signal?: AbortSignal
   limiter?: SteamRateLimiter
   maxWaitMs?: number
+  headers?: Record<string, string>
 }
 
-export async function steamFetchJson<T>(
+async function steamFetchResponse(
   url: string,
-  options: SteamFetchOptions = {},
-): Promise<SteamFetchResult<T>> {
+  accept: string,
+  options: SteamFetchOptions,
+): Promise<{ response: Response; durationMs: number }> {
   const { limiter } = options
   if (limiter && (options.maxWaitMs ?? 0) > 0) {
     const acquired = await limiter.acquire(options.maxWaitMs ?? 0, options.signal)
@@ -78,8 +80,9 @@ export async function steamFetchJson<T>(
     response = await fetch(url, {
       headers: {
         'user-agent': USER_AGENT,
-        accept: 'application/json, text/plain, */*',
+        accept,
         'accept-language': 'zh-CN,zh;q=0.9,en;q=0.8',
+        ...options.headers,
       },
       signal,
       redirect: 'follow',
@@ -121,6 +124,19 @@ export async function steamFetchJson<T>(
     })
   }
 
+  return { response, durationMs }
+}
+
+export async function steamFetchJson<T>(
+  url: string,
+  options: SteamFetchOptions = {},
+): Promise<SteamFetchResult<T>> {
+  const { response, durationMs } = await steamFetchResponse(
+    url,
+    'application/json, text/plain, */*',
+    options,
+  )
+
   let data: T
   try {
     data = (await response.json()) as T
@@ -135,20 +151,18 @@ export async function steamFetchJson<T>(
 
 export async function fetchText(
   url: string,
-  options: { timeoutMs?: number; signal?: AbortSignal } = {},
-): Promise<{ text: string; status: number }> {
-  const timeoutSignal = AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS)
-  const signal = options.signal ? AbortSignal.any([options.signal, timeoutSignal]) : timeoutSignal
+  options: SteamFetchOptions = {},
+): Promise<{ text: string; status: number; durationMs: number }> {
+  const { response, durationMs } = await steamFetchResponse(
+    url,
+    'text/html,application/xhtml+xml,application/json;q=0.9,text/plain;q=0.8,*/*;q=0.7',
+    options,
+  )
+
   try {
-    const response = await fetch(url, {
-      headers: { 'user-agent': USER_AGENT, accept: 'text/plain, */*' },
-      signal,
-    })
-    return { text: await response.text(), status: response.status }
+    const text = await response.text()
+    return { text, status: response.status, durationMs }
   } catch (error) {
-    if (timeoutSignal.aborted || (error as Error)?.name === 'TimeoutError') {
-      throw new SteamRequestError('timeout', '请求超时')
-    }
-    throw new SteamRequestError('network', (error as Error)?.message ?? '网络请求失败')
+    throw new SteamRequestError('network', (error as Error)?.message ?? '读取响应失败')
   }
 }

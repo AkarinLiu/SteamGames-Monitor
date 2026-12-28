@@ -3,11 +3,15 @@ import { getSteamCache, putSteamCache } from '../db/repo/caches'
 import { safeJsonParse } from '../../shared/utils'
 import type { SteamRateLimiter } from '../monitor/rateLimiter'
 import { env } from '../env'
+import { logger } from '../lib/logger'
 import { steamFetchJson, SteamRequestError } from './client'
 import { normalizeAppDetails, withPriceState } from './normalize'
+import { fetchDiscountExpirationFromStorePage } from './storePage'
 import type { AppDetailsResult, NormalizedApp } from './types'
 
 export const STEAM_CACHE_TTL_MS = 10 * 60_000
+
+const log = logger.child('steam')
 
 export interface AppDetailsOptions {
   force?: boolean
@@ -94,6 +98,31 @@ export async function fetchAppDetails(
     throw new SteamRequestError('empty_data', '该条目不是游戏或 DLC，无法监控', {
       httpStatus: response.status,
     })
+  }
+
+  if (app.price && app.price.discountPercent > 0 && !app.price.discountExpiresAt) {
+    try {
+      const expiresAt = await fetchDiscountExpirationFromStorePage(appid, region, language, {
+        limiter: options.limiter,
+        maxWaitMs: options.maxWaitMs,
+        signal: options.signal,
+      })
+      if (expiresAt !== null) {
+        app.price.discountExpiresAt = expiresAt
+        if (app.priceState?.status === 'priced') {
+          app.priceState.price.discountExpiresAt = expiresAt
+        }
+      }
+    } catch (error) {
+      // The store page is supplementary; a failure must not turn a valid
+      // appdetails response into a failed check.
+      log.debug('无法从 Steam 商店页获取优惠截止时间', {
+        appid,
+        region,
+        language,
+        code: error instanceof SteamRequestError ? error.code : undefined,
+      })
+    }
   }
 
   const fetchedAt = now()

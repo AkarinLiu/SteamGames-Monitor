@@ -18,7 +18,7 @@ function asNumber(value: unknown): number | null {
  * Steam timestamps are normally Unix seconds, but a few responses / proxies
  * expose milliseconds or an ISO string. Normalize all of them to epoch ms.
  */
-function asTimestampMs(value: unknown): number | null {
+export function asTimestampMs(value: unknown): number | null {
   if (typeof value === 'number') {
     if (!Number.isFinite(value) || value <= 0) return null
     return Math.trunc(value >= 1_000_000_000_000 ? value : value * 1000)
